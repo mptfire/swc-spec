@@ -8,8 +8,18 @@ Swift, Go — can consume these files directly to verify protocol behaviour.
 |---|---|
 | `uri-ssrf.json` | Relay URL SSRF guard (`wss://`-only; rejects loopback, private, link-local, CGNAT, NAT64-internal, cloud-metadata and non-canonical IPv4/IPv6 literals), `nostr+walletconnect://` URI parsing, `scruple:` and `payto://scruple/` payment links |
 | `nip44-envelopes.json` | Fixed-key `nip44_v2` envelopes: valid request/response decrypt; `nip04` or untagged → `UNSUPPORTED_ENCRYPTION`; tampered signature / wrong sender → `UNAUTHORIZED`; wrong kind → `INTERNAL` |
-| `budget-renewal.json` | `periodSeconds`, budget renewal rollovers (`daily` / `weekly` / `monthly` / `yearly` / `never`), `canAutoApprove` (`auto`, `quotaExceeded`) |
+| `budget-renewal.json` | `periodSeconds`, budget renewal rollovers (`daily` / `weekly` / `monthly` / `yearly` / `never`), `canAutoApprove` (`auto`, `quotaExceeded`) — uncapped auto-approve by default, opt-in `requireApproval`, `max_single`-only cap and total-cap quota rules (see below) |
 | `scrap-receipts-9323.json` | NIP-A3 `payto` extraction, signed `kind:9323` receipts, pre-target / backdated / block-window / future rejection, contested `(txid, vout)` dedupe, follow-graph preference, invalid-signature drop |
+
+## Budget vs. approval semantics (`canAutoApprove`)
+
+The approval mode is separate from the spending cap:
+
+- **No cap and `requireApproval` unset/false → `auto: true`** — 1-click dust-NWC default (no popup).
+- **`requireApproval: true`** → `auto: false` (manual approval on every payment); caps still enforced.
+- **`totalBudgetGrains` set** → auto within the cap; exceeding the total → `quotaExceeded: true`
+  (`QUOTA_EXCEEDED`); exceeding `maxSinglePaymentGrains` → `auto: false` (interactive escalation).
+- **Only `maxSinglePaymentGrains` set (no total)** → auto up to the single cap, interactive above it.
 
 ## Fixed fixtures
 

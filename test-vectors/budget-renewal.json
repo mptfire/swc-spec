@@ -160,7 +160,7 @@
   ],
   "autoApprove": [
     {
-      "name": "no budget configured → interactive",
+      "name": "no budget configured & requireApproval unset → auto (dust-NWC default)",
       "connection": {
         "clientPubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "label": "vector",
@@ -178,6 +178,81 @@
         "revoked": false
       },
       "amountGrains": "50000000",
+      "expect": {
+        "auto": true,
+        "quotaExceeded": false
+      }
+    },
+    {
+      "name": "no budget configured & requireApproval true → interactive",
+      "connection": {
+        "clientPubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "label": "vector",
+        "allowedMethods": [
+          "get_info",
+          "get_balance",
+          "get_budget",
+          "pay_scruple",
+          "lookup_payment",
+          "make_scruple_address"
+        ],
+        "usedBudgetGrains": "0",
+        "renewalPeriod": "daily",
+        "renewsAt": 1000,
+        "revoked": false,
+        "requireApproval": true
+      },
+      "amountGrains": "50000000",
+      "expect": {
+        "auto": false,
+        "quotaExceeded": false
+      }
+    },
+    {
+      "name": "no total budget, only max_single cap, within → auto",
+      "connection": {
+        "clientPubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "label": "vector",
+        "allowedMethods": [
+          "get_info",
+          "get_balance",
+          "get_budget",
+          "pay_scruple",
+          "lookup_payment",
+          "make_scruple_address"
+        ],
+        "usedBudgetGrains": "0",
+        "renewalPeriod": "daily",
+        "renewsAt": 1000,
+        "revoked": false,
+        "maxSinglePaymentGrains": "100000000"
+      },
+      "amountGrains": "100000000",
+      "expect": {
+        "auto": true,
+        "quotaExceeded": false
+      }
+    },
+    {
+      "name": "no total budget, only max_single cap, over → interactive",
+      "connection": {
+        "clientPubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "label": "vector",
+        "allowedMethods": [
+          "get_info",
+          "get_balance",
+          "get_budget",
+          "pay_scruple",
+          "lookup_payment",
+          "make_scruple_address"
+        ],
+        "usedBudgetGrains": "0",
+        "renewalPeriod": "daily",
+        "renewsAt": 1000,
+        "revoked": false,
+        "maxSinglePaymentGrains": "100000000"
+      },
+      "amountGrains": "100000001",
       "expect": {
         "auto": false,
         "quotaExceeded": false

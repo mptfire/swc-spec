@@ -57,7 +57,13 @@ All monetary values use **`grains`** (`1 XSL = 100,000,000 grains`, dust relay f
 
 ### Upstream Trackers
 
-* [`nostr-wallet-connect/nwc#16`](https://github.com/nostr-wallet-connect/nwc/pull/16) — `scruple_l1` extension
+* **`scruple_l1` is maintained here as an independent CC0-1.0 extension spec.** The
+  [`nostr-wallet-connect/nwc`](https://github.com/nostr-wallet-connect/nwc) registry is
+  Bitcoin/Lightning-only — its maintainers closed both the draft PR
+  [`#16`](https://github.com/nostr-wallet-connect/nwc/pull/16) and the follow-up proposal
+  issue [`#17`](https://github.com/nostr-wallet-connect/nwc/issues/17) ("bitcoin only,
+  sorry"). Wallets and clients that want Scruple L1 can still adopt this spec under the
+  `kind:13194` `extensions` namespace (`scruple_l1`).
 * [`nostr-protocol/nips#2584`](https://github.com/nostr-protocol/nips/pull/2584) — NIP-A3 `"scruple"` `payto` type
 * [`nostr-protocol/nips#2585`](https://github.com/nostr-protocol/nips/pull/2585) — `kind:9323` Layer 1 Scrap Receipts draft
 
