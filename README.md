@@ -1,71 +1,67 @@
+<p align="center">
+  <img src="assets/swc-hero-banner.png" alt="Scruple Wallet Connect — Sovereign 1-Click L1 Scraps on Nostr" width="100%" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/mptfire/swc-spec/releases/tag/v0.1.0"><img src="https://img.shields.io/badge/spec-v0.1.0-8B5CF6?style=flat-square" alt="Spec v0.1.0" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-CC0--1.0-10B981?style=flat-square" alt="CC0-1.0 License" /></a>
+  <a href="https://firewisp.de"><img src="https://img.shields.io/badge/live%20client-firewisp.de-13161B?style=flat-square" alt="Live Client firewisp.de" /></a>
+</p>
+
 # Scruple Wallet Connect (SWC) & Layer 1 Scraps
 
-Draft specification for sovereign, non-custodial wallet connectivity and
-chain-verifiable Nostr Scrap receipts on Scruple Layer 1.
+**Sovereign, 1-click Layer 1 Scruple (`XSL`) tipping on Nostr** — built as an optional NIP-47 (`scruple_l1`) extension with NIP-A3 address discovery and trustless, chain-verifiable `kind:9323` receipts.
 
-**Status:** Draft v0.1 (2026-12) — not yet published; working draft.
-**License:** [CC0-1.0](LICENSE) (public domain dedication).
+Because Scruple Layer 1 is UTXO-based and post-quantum (SQIsign Level 1), receiving requires only a static `xsl1...` address and sending requires **zero Lightning hubs, zero LNURL servers, and zero view-key watchers**.
 
-## Contents
+---
 
-| Part | Topic |
-|---|---|
-| [Part I](SPEC-SWC-SCRAPS.md#part-i--l1-discovery--trustless-scrap-receipts) | **L1 Scraps** — address discovery via NIP-A3 (`kind:10133`) and trustless, chain-verifiable Nostr Scrap receipts (`kind:9323`, provisional) with client verification and `(txid, vout)` replay protection. |
-| [Part II](SPEC-SWC-SCRAPS.md#part-ii--scruple-wallet-connect-swc-nip-47-extension) | **Scruple Wallet Connect (SWC)** — a NIP-47 extension (`scruple_l1`) for client ↔ wallet RPC over Nostr relays: `nip44_v2`-only transport, per-connection budgets, `idempotency_key` + `unsure` reconciliation contract, Scruple L1 error codes. |
-| [Part III](SPEC-SWC-SCRAPS.md#part-iii--optional-windowscruple-browser-provider) | **`window.scruple`** — optional browser-extension provider mirroring the RPC schema 1:1. |
+## How It Works
 
-## Design in one paragraph
+<p align="center">
+  <img src="assets/swc-architecture.png" alt="Zero Servers. Pure Layer 1: NIP-A3 Discovery, SWC Relay RPC, SPV Receipt" width="100%" />
+</p>
 
-Scruple Layer 1 is UTXO-based and non-interactive: receiving needs only a static
-`xsl1...` address; sending needs only UTXO reading, SQIsign Level 1 signing and
-raw-transaction broadcast. SWC adds no receiver-side server, no custodial hub and
-no view-key watcher: clients talk to the user's own wallet over encrypted Nostr
-relay events (NIP-47 core kinds `13194`/`23194`/`23195`, `nip44_v2` mandatory),
-and recipients' feeds learn about a Scrap from a public `kind:9323` receipt that
-any client can verify directly against L1 (mempool or SPV Merkle proof). All
-amounts are **grains** (`1 XSL = 100,000,000 grains`) encoded as base-10
-unsigned integer strings.
+| Layer | Nostr Kind / Mechanism | Role |
+|---|---|---|
+| **Address Discovery** | **NIP-A3 (`kind:10133`)** | Recipient publishes `["payto", "scruple", "xsl1..."]` without `kind:0` profile-editor clobbering. |
+| **Capability Discovery** | **NIP-47 (`kind:13194`)** | Wallet advertises `scruple_l1` + `nip44_v2` so multi-rail NWC clients never cross-fire Scruple L1 and Lightning (`pay_invoice`). |
+| **Wallet RPC** | **NIP-47 (`kind:23194` / `23195`)** | Encrypted `nip44_v2` RPC (`get_info`, `get_balance`, `get_budget`, `pay_scruple`, `lookup_payment`, `make_scruple_address`) over `nostr+walletconnect://` or `window.scruple`. |
+| **On-Chain Receipt** | **Draft NIP (`kind:9323`)** | Public, chain-verifiable L1 Scrap receipt verified via SPV dual-root Merkle proofs or Electuary compact block filters. Orthogonal to L2 eCash (`kind:9322` / `10022`). |
 
-## Repository layout
+All monetary values use **`grains`** (`1 XSL = 100,000,000 grains`, dust relay floor `5,000` grains), serialized as base-10 unsigned integer strings to avoid IEEE-754 precision loss.
 
-```
-README.md               this file
-SPEC-SWC-SCRAPS.md      the specification (Parts I–III)
-CHANGELOG.md            draft history and deviations
-LICENSE                 CC0-1.0
-CONTRIBUTING.md         spec-change conventions
-```
+---
 
-## Status & upstream targets
+## Security & Privacy Model
 
-This repository is the authoritative working draft. Upstream submissions were
-opened 2026-12-16 as three separate, scoped PRs:
+<p align="center">
+  <img src="assets/swc-security-guarantees.png" alt="Audited Protocol Guarantees: Rail-Safe NWC, Strict nip44_v2, Safe UTXO Spend, Anti-Replay Receipts" width="100%" />
+</p>
 
-- [`nostr-wallet-connect/nwc#16`](https://github.com/nostr-wallet-connect/nwc/pull/16)
-  — the NIP-47 `scruple_l1` extension (methods, error codes,
-  `idempotency_key`/`unsure` contract);
-- [`nostr-protocol/nips#2584`](https://github.com/nostr-protocol/nips/pull/2584)
-  — a minimal NIP-A3 PR adding `"scruple"` (`xsl1...`) as a payment target;
-- [`nostr-protocol/nips#2585`](https://github.com/nostr-protocol/nips/pull/2585)
-  — a separate draft NIP for the L1 Scrap Receipt (`kind:9323`, provisional
-  pending kind confirmation) and its verification / anti-replay rules.
+* **Strict `nip44_v2` & Anti-Oracle:** `nip04` and untagged events are rejected (`UNSUPPORTED_ENCRYPTION`); signatures are verified before decryption; unknown or revoked client pubkeys receive zero replies.
+* **SSRF-Guarded Independent Relays:** `nostr+walletconnect://` URIs enforce `wss://` only and block loopback, private, link-local, CGNAT, NAT64-internal, cloud-metadata, and non-canonical IPv4/IPv6 targets. Relays operate independently so one stalled relay cannot block healthy ones.
+* **Safe UTXO Broadcast (`idempotency_key` + `"unsure"`):** Wallets persist an `"unsure"` record *before* network submission so mid-flight drops reconcile via `lookup_payment` instead of blind-retry double-spends. Outgoing `pay_scruple` requests carry `["expiration", "<unix-ts>"]` to block stale replay across budget rollovers.
+* **Anti-Replay & Backdating Protection (§1.3):** Clients deduplicate `kind:9323` receipts globally by `(txid, vout)`, reject receipts predating the target event or mined block window (`block_time - 3600`), prefer follow-graph signers, and flag conflicting claims as **contested**.
+* **Passive-Reader Privacy:** Receipt verification is lazy/batched for visible badges rather than firing unbatched third-party lookups on scroll.
 
-No protocol number has been assigned to SWC upstream. `kind:9323` is
-provisional and may be renumbered before public release.
+---
 
-## Implementations
+## Specification & Artifacts
 
-Reference implementations (not part of this repository) target:
+* **Full Specification:** [`SPEC-SWC-SCRAPS.md`](SPEC-SWC-SCRAPS.md)
+* **Release `v0.1.0` (Markdown + PDF + `SHA256SUMS.txt`):** https://github.com/mptfire/swc-spec/releases/tag/v0.1.0
+* **Nostr / GRASP Mirror (`ngit`):** `nostr://npub1zsyt45zfh2u28zuhvp66lljp8s6jrwlw7ckvfn34255e7jt37t9qx0xwsm/relay.ngit.dev/swc-spec`
+* **Live Web Client:** https://firewisp.de
 
-- `@scruple/swc-core` (TypeScript, zero-DOM: URI/SSRF guard, `nip44_v2` framing,
-  per-relay WebSocket pool, budget/idempotency store, receipt verifier,
-  `SWCClient` / `SWCWalletService`);
-- a browser MV3 SWC wallet (Electuary backend) exposing SWC over relays and
-  `window.scruple`;
-- client adapters (web Nostr clients; routing priority: paired SWC URI →
-  `window.scruple` → static-QR fallback).
+### Upstream Trackers
 
-## Contributing
+* [`nostr-wallet-connect/nwc#16`](https://github.com/nostr-wallet-connect/nwc/pull/16) — `scruple_l1` extension
+* [`nostr-protocol/nips#2584`](https://github.com/nostr-protocol/nips/pull/2584) — NIP-A3 `"scruple"` `payto` type
+* [`nostr-protocol/nips#2585`](https://github.com/nostr-protocol/nips/pull/2585) — `kind:9323` Layer 1 Scrap Receipts draft
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Changes are discussed here first; no
-implementation code lives in this repository.
+---
+
+## License
+
+Dedicated to the public domain under [**CC0-1.0**](LICENSE). Implement freely in any wallet, relay, or Nostr client.
