@@ -1,0 +1,10 @@
+# editor / OS junk
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# build artifacts (PDF renders of the spec are release assets, not tracked)
+*.pdf
+node_modules/
+dist/
