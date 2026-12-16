@@ -38,16 +38,17 @@ CONTRIBUTING.md         spec-change conventions
 
 ## Status & upstream targets
 
-This repository is the authoritative working draft. Upstream submissions are
-planned as separate, scoped changes:
+This repository is the authoritative working draft. Upstream submissions were
+opened 2026-12-16 as three separate, scoped PRs:
 
-- `nostr-wallet-connect/nwc` — the NIP-47 `scruple_l1` extension
-  (methods, error codes, `idempotency_key`/`unsure` contract);
-- `nostr-protocol/nips` — a minimal NIP-A3 PR adding `"scruple"` (`xsl1...`)
-  as a payment target;
-- `nostr-protocol/nips` — a separate draft NIP for the L1 Scrap Receipt
-  (`kind:9323`, provisional pending kind confirmation) and its verification /
-  anti-replay rules.
+- [`nostr-wallet-connect/nwc#16`](https://github.com/nostr-wallet-connect/nwc/pull/16)
+  — the NIP-47 `scruple_l1` extension (methods, error codes,
+  `idempotency_key`/`unsure` contract);
+- [`nostr-protocol/nips#2584`](https://github.com/nostr-protocol/nips/pull/2584)
+  — a minimal NIP-A3 PR adding `"scruple"` (`xsl1...`) as a payment target;
+- [`nostr-protocol/nips#2585`](https://github.com/nostr-protocol/nips/pull/2585)
+  — a separate draft NIP for the L1 Scrap Receipt (`kind:9323`, provisional
+  pending kind confirmation) and its verification / anti-replay rules.
 
 No protocol number has been assigned to SWC upstream. `kind:9323` is
 provisional and may be renumbered before public release.
