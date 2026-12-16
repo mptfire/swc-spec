@@ -1,0 +1,630 @@
+{
+  "$comment": "scrap-receipts-9323.json — kind:9323 verification/dedupe (§1.3). acceptedIds are event ids (empty on reject).",
+  "payto": [
+    {
+      "name": "valid mainnet payto",
+      "event": {
+        "kind": 10133,
+        "created_at": 1797400000,
+        "tags": [
+          [
+            "payto",
+            "scruple",
+            "xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf"
+          ]
+        ],
+        "content": "",
+        "pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+        "id": "7647929be44a6260bca26559581188de30f12f9b34ad8e95cdb3a507f7913c2c",
+        "sig": "dfc4ce0c67b6d841de551b31fffdd94715a341b56b3a91659a10c2fc258d758ce409b1acc7d99f742b1426938fe9d40a3aea8af8b03327cbbc01bd733f747f8c"
+      },
+      "expectAddress": "xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf"
+    },
+    {
+      "name": "wrong kind",
+      "event": {
+        "kind": 1,
+        "created_at": 1797400000,
+        "tags": [
+          [
+            "payto",
+            "scruple",
+            "xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf"
+          ]
+        ],
+        "content": "",
+        "pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+        "id": "19c10b87b85d8002304a967667bb8ed7abd89f7aa86e81db0f61a1ec9db25a40",
+        "sig": "829e47375b361099f3dfd590af15deef59b645d3412bce4a39142cfac04d30e845aa0a2bdd2b69c7b4fc68c13780ca08b60b055ae8021acbf1f82d34123e6c45"
+      },
+      "expectAddress": null
+    },
+    {
+      "name": "malformed address",
+      "event": {
+        "kind": 10133,
+        "created_at": 1797400000,
+        "tags": [
+          [
+            "payto",
+            "scruple",
+            "notanaddress"
+          ]
+        ],
+        "content": "",
+        "pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+        "id": "fb4117ede9b3c32589aaf69b432d89d4b8f1aacd42e37e223c98f0a6d1bcf0d5",
+        "sig": "90e78b6ef2371654f981e1da82c4dbc696510dcec73d54c1955be938f0321878e2a12dd09ca3077b88fb21df379072412ddd5c217f24ecd0c30a5bf196be7090"
+      },
+      "expectAddress": null
+    }
+  ],
+  "cases": [
+    {
+      "name": "single valid receipt accepted",
+      "events": [
+        {
+          "kind": 9323,
+          "created_at": 1797399900,
+          "tags": [
+            [
+              "p",
+              "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa"
+            ],
+            [
+              "txid",
+              "abababababababababababababababababababababababababababababababab"
+            ],
+            [
+              "vout",
+              "0"
+            ],
+            [
+              "amount",
+              "100000000"
+            ],
+            [
+              "payto",
+              "scruple",
+              "xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf"
+            ]
+          ],
+          "content": "",
+          "pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "id": "bdd88c4d3296bee079dd2829b1c6c7a4774ae6575af095e5071b72f09dd04a7e",
+          "sig": "9f941461c2266df9a7714d89160fcc8dd803368a6337c7d70bd29bdbbe1b5c48444f5bb06421f97d95164eb6a7df7fc0b8286b437fa9e107ee3926e618df1a17"
+        }
+      ],
+      "options": {
+        "nowSec": 1797400000
+      },
+      "expect": {
+        "acceptedIds": [
+          "bdd88c4d3296bee079dd2829b1c6c7a4774ae6575af095e5071b72f09dd04a7e"
+        ],
+        "contestedTxOutputs": []
+      }
+    },
+    {
+      "name": "receipt predating target event rejected",
+      "events": [
+        {
+          "kind": 9323,
+          "created_at": 1999,
+          "tags": [
+            [
+              "p",
+              "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa"
+            ],
+            [
+              "e",
+              "2222222222222222222222222222222222222222222222222222222222222222"
+            ],
+            [
+              "txid",
+              "abababababababababababababababababababababababababababababababab"
+            ],
+            [
+              "vout",
+              "0"
+            ],
+            [
+              "amount",
+              "100000000"
+            ],
+            [
+              "payto",
+              "scruple",
+              "xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf"
+            ]
+          ],
+          "content": "",
+          "pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "id": "66ab5f2307b78481943a7d8e5eb6638b9d2a3f1a884cc4d6e878c8b0f00fac6a",
+          "sig": "78afc90a1161ade8a1a9d4777062d51300d9051199fb2f86f094e4e694ba040d06d82a4e1cd46bda0340f4b5cb44041eabfd703062c3b11119fe689216af37c9"
+        },
+        {
+          "kind": 9323,
+          "created_at": 2000,
+          "tags": [
+            [
+              "p",
+              "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa"
+            ],
+            [
+              "e",
+              "2222222222222222222222222222222222222222222222222222222222222222"
+            ],
+            [
+              "txid",
+              "abababababababababababababababababababababababababababababababab"
+            ],
+            [
+              "vout",
+              "0"
+            ],
+            [
+              "amount",
+              "100000000"
+            ],
+            [
+              "payto",
+              "scruple",
+              "xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf"
+            ]
+          ],
+          "content": "",
+          "pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "id": "fe7863d16f98c24f93e18e1f2113da7addc48413bdd5c6cea6946faec90d0bbc",
+          "sig": "4fc6268af7db3806ded1a56349619d6e6531ae9e99cdc30ec2dd08e831f9c60f81ee281dc22b0f915d19cce32a10afa03988ba4b82dd177d41846ad978b156e0"
+        }
+      ],
+      "options": {
+        "nowSec": 1797400000,
+        "targetCreatedAtById": {
+          "2222222222222222222222222222222222222222222222222222222222222222": 2000
+        }
+      },
+      "expect": {
+        "acceptedIds": [
+          "fe7863d16f98c24f93e18e1f2113da7addc48413bdd5c6cea6946faec90d0bbc"
+        ],
+        "contestedTxOutputs": []
+      }
+    },
+    {
+      "name": "receipt implausibly before mined block rejected (3600 s window)",
+      "events": [
+        {
+          "kind": 9323,
+          "created_at": 6399,
+          "tags": [
+            [
+              "p",
+              "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa"
+            ],
+            [
+              "txid",
+              "abababababababababababababababababababababababababababababababab"
+            ],
+            [
+              "vout",
+              "0"
+            ],
+            [
+              "amount",
+              "100000000"
+            ],
+            [
+              "payto",
+              "scruple",
+              "xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf"
+            ]
+          ],
+          "content": "",
+          "pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "id": "c98af2aa9e79e28a2412664f820184828b82805ae132c1bb6667222d3cd372eb",
+          "sig": "346138f251bd7605ebe59bd3a58bae0181f0744b568ec8608a0d8928081907a2573a2ce837ddc21a7de91a5529606269b829b16934a39f775b7f47f4c6ff1716"
+        },
+        {
+          "kind": 9323,
+          "created_at": 6400,
+          "tags": [
+            [
+              "p",
+              "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa"
+            ],
+            [
+              "txid",
+              "abababababababababababababababababababababababababababababababab"
+            ],
+            [
+              "vout",
+              "0"
+            ],
+            [
+              "amount",
+              "100000000"
+            ],
+            [
+              "payto",
+              "scruple",
+              "xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf"
+            ]
+          ],
+          "content": "",
+          "pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "id": "fa53cbe63ef28f6f91b84dc3fa2f495432073d7b0ad50526ac0286a4f38ab5b4",
+          "sig": "f0f45c7777cf83d33dbecc37f7a545449bb758125b978a81bef0d8aaff0441fabee12aff5c7ec089115221d23eceed0201e906c8b6d22eb9147148b311f51645"
+        }
+      ],
+      "options": {
+        "nowSec": 1797400000,
+        "blockTimeByTxid": {
+          "abababababababababababababababababababababababababababababababab": 10000
+        }
+      },
+      "expect": {
+        "acceptedIds": [
+          "fa53cbe63ef28f6f91b84dc3fa2f495432073d7b0ad50526ac0286a4f38ab5b4"
+        ],
+        "contestedTxOutputs": []
+      }
+    },
+    {
+      "name": "future-dated receipts rejected beyond 600 s",
+      "events": [
+        {
+          "kind": 9323,
+          "created_at": 1797400601,
+          "tags": [
+            [
+              "p",
+              "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa"
+            ],
+            [
+              "txid",
+              "abababababababababababababababababababababababababababababababab"
+            ],
+            [
+              "vout",
+              "0"
+            ],
+            [
+              "amount",
+              "100000000"
+            ],
+            [
+              "payto",
+              "scruple",
+              "xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf"
+            ]
+          ],
+          "content": "",
+          "pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "id": "f0cacf2294bdc688f7eab56229c7d8e78fb91976663ce1a0017df897bfc4444f",
+          "sig": "8225af466c2daafc65e992c81aa584da1d88a32aa71449b108d86ce34257289e3eb400f685f669b9d67f24f7019196557da306a1160d60851a8cc868226f0e80"
+        },
+        {
+          "kind": 9323,
+          "created_at": 1797400600,
+          "tags": [
+            [
+              "p",
+              "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa"
+            ],
+            [
+              "txid",
+              "abababababababababababababababababababababababababababababababab"
+            ],
+            [
+              "vout",
+              "0"
+            ],
+            [
+              "amount",
+              "100000000"
+            ],
+            [
+              "payto",
+              "scruple",
+              "xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf"
+            ]
+          ],
+          "content": "",
+          "pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "id": "7494d0c4bb3d887314dd4b7e97c888d064ce391bdc6fcb1d6aeaa2daab30a953",
+          "sig": "d556b171d2c2aee8b432c6368bb110df76e225f870c661bd408f205ac0339ee7e2c60bf9e915b803316ab6db418e6035ff391ebf4354916b4d7d9f2bb1982d74"
+        }
+      ],
+      "options": {
+        "nowSec": 1797400000
+      },
+      "expect": {
+        "acceptedIds": [
+          "7494d0c4bb3d887314dd4b7e97c888d064ce391bdc6fcb1d6aeaa2daab30a953"
+        ],
+        "contestedTxOutputs": []
+      }
+    },
+    {
+      "name": "conflicting receipts: earliest wins, output contested",
+      "events": [
+        {
+          "kind": 9323,
+          "created_at": 500,
+          "tags": [
+            [
+              "p",
+              "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa"
+            ],
+            [
+              "txid",
+              "abababababababababababababababababababababababababababababababab"
+            ],
+            [
+              "vout",
+              "0"
+            ],
+            [
+              "amount",
+              "100000000"
+            ],
+            [
+              "payto",
+              "scruple",
+              "xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf"
+            ]
+          ],
+          "content": "",
+          "pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "id": "9a966196e09e0a508cbf56736534ecf8b6ddcd6e2f10df119c83e89a394408fe",
+          "sig": "f120203d37098457148eb42a0c90b80cf4632e739f52f9813de586f475e977b1c730c2a1ab3792be88e044d2c82f7ca8accd21826291964f27f3dc466c8f5f8e"
+        },
+        {
+          "kind": 9323,
+          "created_at": 400,
+          "tags": [
+            [
+              "p",
+              "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa"
+            ],
+            [
+              "txid",
+              "abababababababababababababababababababababababababababababababab"
+            ],
+            [
+              "vout",
+              "0"
+            ],
+            [
+              "amount",
+              "100000000"
+            ],
+            [
+              "payto",
+              "scruple",
+              "xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf"
+            ]
+          ],
+          "content": "",
+          "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+          "id": "989a63473c5dc507cbb2d141426c43be3e1ea4c3dbb0a4b196ad1e8d9f56b9c6",
+          "sig": "ea45b6f924b83f0dcc7c862303014d21eb4565175fb2948043e3677eca4225954a2f23c8dde459bcff81fe9b509d7ed8b68e8d0a7cb950e3fb4a0fe5a76d6d75"
+        }
+      ],
+      "options": {
+        "nowSec": 1797400000
+      },
+      "expect": {
+        "acceptedIds": [
+          "989a63473c5dc507cbb2d141426c43be3e1ea4c3dbb0a4b196ad1e8d9f56b9c6"
+        ],
+        "contestedTxOutputs": [
+          "abababababababababababababababababababababababababababababababab:0"
+        ]
+      }
+    },
+    {
+      "name": "conflicting receipts: follow-graph signer preferred, still contested",
+      "events": [
+        {
+          "kind": 9323,
+          "created_at": 400,
+          "tags": [
+            [
+              "p",
+              "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa"
+            ],
+            [
+              "txid",
+              "abababababababababababababababababababababababababababababababab"
+            ],
+            [
+              "vout",
+              "0"
+            ],
+            [
+              "amount",
+              "100000000"
+            ],
+            [
+              "payto",
+              "scruple",
+              "xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf"
+            ]
+          ],
+          "content": "",
+          "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+          "id": "989a63473c5dc507cbb2d141426c43be3e1ea4c3dbb0a4b196ad1e8d9f56b9c6",
+          "sig": "ea45b6f924b83f0dcc7c862303014d21eb4565175fb2948043e3677eca4225954a2f23c8dde459bcff81fe9b509d7ed8b68e8d0a7cb950e3fb4a0fe5a76d6d75"
+        },
+        {
+          "kind": 9323,
+          "created_at": 500,
+          "tags": [
+            [
+              "p",
+              "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa"
+            ],
+            [
+              "txid",
+              "abababababababababababababababababababababababababababababababab"
+            ],
+            [
+              "vout",
+              "0"
+            ],
+            [
+              "amount",
+              "100000000"
+            ],
+            [
+              "payto",
+              "scruple",
+              "xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf"
+            ]
+          ],
+          "content": "",
+          "pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "id": "9a966196e09e0a508cbf56736534ecf8b6ddcd6e2f10df119c83e89a394408fe",
+          "sig": "97ac3aa1090c429955d33828b05877d93d979295592f47c3ed933900d3ea4a6d29a6920eb35981920be172b6d7fc747614c4d08360ab941ddb1f9f76ae2b8f21"
+        }
+      ],
+      "options": {
+        "nowSec": 1797400000,
+        "followPubkeys": [
+          "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa"
+        ]
+      },
+      "expect": {
+        "acceptedIds": [
+          "9a966196e09e0a508cbf56736534ecf8b6ddcd6e2f10df119c83e89a394408fe"
+        ],
+        "contestedTxOutputs": [
+          "abababababababababababababababababababababababababababababababab:0"
+        ]
+      }
+    },
+    {
+      "name": "different vout outputs are not contested",
+      "events": [
+        {
+          "kind": 9323,
+          "created_at": 500,
+          "tags": [
+            [
+              "p",
+              "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa"
+            ],
+            [
+              "txid",
+              "abababababababababababababababababababababababababababababababab"
+            ],
+            [
+              "vout",
+              "0"
+            ],
+            [
+              "amount",
+              "100000000"
+            ],
+            [
+              "payto",
+              "scruple",
+              "xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf"
+            ]
+          ],
+          "content": "",
+          "pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "id": "9a966196e09e0a508cbf56736534ecf8b6ddcd6e2f10df119c83e89a394408fe",
+          "sig": "f120203d37098457148eb42a0c90b80cf4632e739f52f9813de586f475e977b1c730c2a1ab3792be88e044d2c82f7ca8accd21826291964f27f3dc466c8f5f8e"
+        },
+        {
+          "kind": 9323,
+          "created_at": 500,
+          "tags": [
+            [
+              "p",
+              "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa"
+            ],
+            [
+              "txid",
+              "abababababababababababababababababababababababababababababababab"
+            ],
+            [
+              "vout",
+              "1"
+            ],
+            [
+              "amount",
+              "100000000"
+            ],
+            [
+              "payto",
+              "scruple",
+              "xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf"
+            ]
+          ],
+          "content": "",
+          "pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "id": "5d8e57b59854309e6338d9844c4f98ac59b666d040e55c5cfa90e5c827a5e2b6",
+          "sig": "14663a793ea60cf323aff419addf8cd4b70471c828ac0c828378029753657d32ffc5591662e63a327283e4bdf1ee3d89296837534bf2a1b880f0bffeda377b11"
+        }
+      ],
+      "options": {
+        "nowSec": 1797400000
+      },
+      "expect": {
+        "acceptedIds": [
+          "9a966196e09e0a508cbf56736534ecf8b6ddcd6e2f10df119c83e89a394408fe",
+          "5d8e57b59854309e6338d9844c4f98ac59b666d040e55c5cfa90e5c827a5e2b6"
+        ],
+        "contestedTxOutputs": []
+      }
+    },
+    {
+      "name": "invalid signature dropped",
+      "events": [
+        {
+          "kind": 9323,
+          "created_at": 1797399900,
+          "tags": [
+            [
+              "p",
+              "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa"
+            ],
+            [
+              "txid",
+              "abababababababababababababababababababababababababababababababab"
+            ],
+            [
+              "vout",
+              "0"
+            ],
+            [
+              "amount",
+              "100000000"
+            ],
+            [
+              "payto",
+              "scruple",
+              "xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf"
+            ]
+          ],
+          "content": "",
+          "pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "id": "bdd88c4d3296bee079dd2829b1c6c7a4774ae6575af095e5071b72f09dd04a7e",
+          "sig": "0f941461c2266df9a7714d89160fcc8dd803368a6337c7d70bd29bdbbe1b5c48444f5bb06421f97d95164eb6a7df7fc0b8286b437fa9e107ee3926e618df1a17"
+        }
+      ],
+      "options": {
+        "nowSec": 1797400000
+      },
+      "expect": {
+        "acceptedIds": [],
+        "contestedTxOutputs": []
+      }
+    }
+  ]
+}

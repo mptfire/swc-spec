@@ -1,0 +1,212 @@
+{
+  "$comment": "test-vectors/nip44-envelopes.json — fixed keys/secrets (0x11 client, 0x22 wallet). expect.error.code applies to decryptVerifiedSWCEvent.",
+  "vectors": [
+    {
+      "name": "valid kind:23194 request (nip44_v2)",
+      "event": {
+        "kind": 23194,
+        "created_at": 1797400000,
+        "tags": [
+          [
+            "p",
+            "466d7fcae563e5cb09a0d1870bb580344804617879a14949cf22285f1bae3f27"
+          ],
+          [
+            "encryption",
+            "nip44_v2"
+          ]
+        ],
+        "content": "Am2o71Hi31xqmZxlVCTpCuVNcV5dfxA9njwE8GDPQqz1zacIxyeJ2QasqoCSg+iwPYGf/AT/sc/VtrL0oSYqIpZC95oLSQ+EilwkViL4txGEsCIuhbsHYvy970BSoKanY7lsiKvI9yyGXLjCEpRfvShA1FVqnIX55IyHq5ur1Y1Bm8g=",
+        "pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+        "id": "34a927ca7aee88543a99b609e404362cd0ae08b6d9bcf632dd5a0ca46e859944",
+        "sig": "3f808d112380a923affaa3b1856bd96519e5d5bb6be5d00096bf921e20a7d52aadd15918d2929dabf54342b948139992743ac737607885148ed5304567c14cd4"
+      },
+      "receiverSecretHex": "2222222222222222222222222222222222222222222222222222222222222222",
+      "expectedKind": 23194,
+      "expectedSenderPubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+      "expect": {
+        "ok": true,
+        "payload": {
+          "method": "get_info",
+          "params": {}
+        }
+      }
+    },
+    {
+      "name": "valid kind:23195 response (nip44_v2)",
+      "event": {
+        "kind": 23195,
+        "created_at": 1797400000,
+        "tags": [
+          [
+            "p",
+            "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa"
+          ],
+          [
+            "e",
+            "req-event-id"
+          ],
+          [
+            "encryption",
+            "nip44_v2"
+          ]
+        ],
+        "content": "AhJSUezQLCkctObFz/MXs+3CdyEvvuLSLxeHcEhGA4s76aSAKb0dujRJi+AdKn0kH44Zm/TZfrr3rVLDJafrDQodDH/ROrU1fwdGaC2+OtyWKnOZ9Zn4tYDDjXQSp9DolhzM57aNwRilUNygs3o3gxodqhIXNM3MgJEobAAWhAXKLUOh2ZTRCoAsY+rgGDkRUMFVxhT8ZKCmZelvPbJ+sB4u/A==",
+        "pubkey": "466d7fcae563e5cb09a0d1870bb580344804617879a14949cf22285f1bae3f27",
+        "id": "0239060f82e1d76a677b7e245ee09c97b495cee8af64086661e9688728f9aa39",
+        "sig": "aeea90132ea2757d44e8be55762aad0157b50510522dd678d1e1c1cffdc953e04f015a59ba2ae558f0713560d6a19b6262edadb4616c0b9e573bc1b4f7c0589c"
+      },
+      "receiverSecretHex": "1111111111111111111111111111111111111111111111111111111111111111",
+      "expectedKind": 23195,
+      "expectedSenderPubkey": "466d7fcae563e5cb09a0d1870bb580344804617879a14949cf22285f1bae3f27",
+      "expect": {
+        "ok": true,
+        "payload": {
+          "result_type": "get_info",
+          "error": null,
+          "result": {
+            "alias": "Example Wallet",
+            "network": "mainnet"
+          }
+        }
+      }
+    },
+    {
+      "name": "nip04-tagged request rejected",
+      "event": {
+        "kind": 23194,
+        "created_at": 1797400000,
+        "tags": [
+          [
+            "p",
+            "466d7fcae563e5cb09a0d1870bb580344804617879a14949cf22285f1bae3f27"
+          ],
+          [
+            "encryption",
+            "nip04"
+          ]
+        ],
+        "content": "garbage",
+        "pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+        "id": "a05a44e49309e4505a2f74e8672d5a36ba228c2de77011b2c092d6dfa129278d",
+        "sig": "488e58e8ea13002adde9c154a0baaa083cfe9d2f3c2610873b1ec5162a888b25f378cfee2047b7471c5dec2946f5513113e40d23f0359006ef4c274812b8e46f"
+      },
+      "receiverSecretHex": "2222222222222222222222222222222222222222222222222222222222222222",
+      "expectedKind": 23194,
+      "expect": {
+        "error": {
+          "code": "UNSUPPORTED_ENCRYPTION"
+        }
+      }
+    },
+    {
+      "name": "omitted encryption tag rejected",
+      "event": {
+        "kind": 23194,
+        "created_at": 1797400000,
+        "tags": [
+          [
+            "p",
+            "466d7fcae563e5cb09a0d1870bb580344804617879a14949cf22285f1bae3f27"
+          ]
+        ],
+        "content": "garbage",
+        "pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+        "id": "c9980e0fa3a456208ea686897317a613ec152d90db517affbfd1b49fa1124a8b",
+        "sig": "c416fb066cb4101aaaa719ad9736f46b7976ff699f14044851feca8141c4093712f98f1b50264015b50360435c170820485d6285e84cc48ad98109329892f463"
+      },
+      "receiverSecretHex": "2222222222222222222222222222222222222222222222222222222222222222",
+      "expectedKind": 23194,
+      "expect": {
+        "error": {
+          "code": "UNSUPPORTED_ENCRYPTION"
+        }
+      }
+    },
+    {
+      "name": "tampered signature rejected",
+      "event": {
+        "kind": 23194,
+        "created_at": 1797400000,
+        "tags": [
+          [
+            "p",
+            "466d7fcae563e5cb09a0d1870bb580344804617879a14949cf22285f1bae3f27"
+          ],
+          [
+            "encryption",
+            "nip44_v2"
+          ]
+        ],
+        "content": "Am2o71Hi31xqmZxlVCTpCuVNcV5dfxA9njwE8GDPQqz1zacIxyeJ2QasqoCSg+iwPYGf/AT/sc/VtrL0oSYqIpZC95oLSQ+EilwkViL4txGEsCIuhbsHYvy970BSoKanY7lsiKvI9yyGXLjCEpRfvShA1FVqnIX55IyHq5ur1Y1Bm8g=",
+        "pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+        "id": "34a927ca7aee88543a99b609e404362cd0ae08b6d9bcf632dd5a0ca46e859944",
+        "sig": "0f808d112380a923affaa3b1856bd96519e5d5bb6be5d00096bf921e20a7d52aadd15918d2929dabf54342b948139992743ac737607885148ed5304567c14cd4"
+      },
+      "receiverSecretHex": "2222222222222222222222222222222222222222222222222222222222222222",
+      "expectedKind": 23194,
+      "expect": {
+        "error": {
+          "code": "UNAUTHORIZED"
+        }
+      }
+    },
+    {
+      "name": "wrong expected sender pubkey rejected",
+      "event": {
+        "kind": 23194,
+        "created_at": 1797400000,
+        "tags": [
+          [
+            "p",
+            "466d7fcae563e5cb09a0d1870bb580344804617879a14949cf22285f1bae3f27"
+          ],
+          [
+            "encryption",
+            "nip44_v2"
+          ]
+        ],
+        "content": "Am2o71Hi31xqmZxlVCTpCuVNcV5dfxA9njwE8GDPQqz1zacIxyeJ2QasqoCSg+iwPYGf/AT/sc/VtrL0oSYqIpZC95oLSQ+EilwkViL4txGEsCIuhbsHYvy970BSoKanY7lsiKvI9yyGXLjCEpRfvShA1FVqnIX55IyHq5ur1Y1Bm8g=",
+        "pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+        "id": "34a927ca7aee88543a99b609e404362cd0ae08b6d9bcf632dd5a0ca46e859944",
+        "sig": "3f808d112380a923affaa3b1856bd96519e5d5bb6be5d00096bf921e20a7d52aadd15918d2929dabf54342b948139992743ac737607885148ed5304567c14cd4"
+      },
+      "receiverSecretHex": "2222222222222222222222222222222222222222222222222222222222222222",
+      "expectedKind": 23194,
+      "expectedSenderPubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+      "expect": {
+        "error": {
+          "code": "UNAUTHORIZED"
+        }
+      }
+    },
+    {
+      "name": "wrong expected kind rejected",
+      "event": {
+        "kind": 23194,
+        "created_at": 1797400000,
+        "tags": [
+          [
+            "p",
+            "466d7fcae563e5cb09a0d1870bb580344804617879a14949cf22285f1bae3f27"
+          ],
+          [
+            "encryption",
+            "nip44_v2"
+          ]
+        ],
+        "content": "Am2o71Hi31xqmZxlVCTpCuVNcV5dfxA9njwE8GDPQqz1zacIxyeJ2QasqoCSg+iwPYGf/AT/sc/VtrL0oSYqIpZC95oLSQ+EilwkViL4txGEsCIuhbsHYvy970BSoKanY7lsiKvI9yyGXLjCEpRfvShA1FVqnIX55IyHq5ur1Y1Bm8g=",
+        "pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+        "id": "34a927ca7aee88543a99b609e404362cd0ae08b6d9bcf632dd5a0ca46e859944",
+        "sig": "3f808d112380a923affaa3b1856bd96519e5d5bb6be5d00096bf921e20a7d52aadd15918d2929dabf54342b948139992743ac737607885148ed5304567c14cd4"
+      },
+      "receiverSecretHex": "2222222222222222222222222222222222222222222222222222222222222222",
+      "expectedKind": 23195,
+      "expect": {
+        "error": {
+          "code": "INTERNAL"
+        }
+      }
+    }
+  ]
+}

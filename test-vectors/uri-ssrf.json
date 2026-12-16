@@ -1,0 +1,232 @@
+{
+  "$comment": "swc-spec v0.1.0 URI/SSRF vectors. walletUris/paymentLinks: ok=false means the parser MUST throw.",
+  "relayUrls": [
+    {
+      "url": "wss://relay.damus.io",
+      "allowed": true
+    },
+    {
+      "url": "wss://nos.lol",
+      "allowed": true
+    },
+    {
+      "url": "wss://8.8.8.8",
+      "allowed": true
+    },
+    {
+      "url": "wss://[2606:4700:4700::1111]",
+      "allowed": true
+    },
+    {
+      "url": "ws://relay.damus.io",
+      "allowed": false
+    },
+    {
+      "url": "https://relay.damus.io",
+      "allowed": false
+    },
+    {
+      "url": "wss://localhost",
+      "allowed": false
+    },
+    {
+      "url": "wss://foo.localhost",
+      "allowed": false
+    },
+    {
+      "url": "wss://127.0.0.1",
+      "allowed": false
+    },
+    {
+      "url": "wss://0.0.0.0",
+      "allowed": false
+    },
+    {
+      "url": "wss://[::]",
+      "allowed": false
+    },
+    {
+      "url": "wss://127.1",
+      "allowed": false
+    },
+    {
+      "url": "wss://2130706433",
+      "allowed": false
+    },
+    {
+      "url": "wss://0177.0.0.1",
+      "allowed": false
+    },
+    {
+      "url": "wss://0x7f.0x0.0x0.1",
+      "allowed": false
+    },
+    {
+      "url": "wss://169.254.169.254",
+      "allowed": false
+    },
+    {
+      "url": "wss://[::ffff:127.0.0.1]",
+      "allowed": false
+    },
+    {
+      "url": "wss://[::1]",
+      "allowed": false
+    },
+    {
+      "url": "wss://[fe80::1]",
+      "allowed": false
+    },
+    {
+      "url": "wss://10.0.0.1",
+      "allowed": false
+    },
+    {
+      "url": "wss://192.168.1.1",
+      "allowed": false
+    },
+    {
+      "url": "wss://172.16.0.1",
+      "allowed": false
+    },
+    {
+      "url": "wss://100.64.0.1",
+      "allowed": false
+    },
+    {
+      "url": "wss://metadata.google.internal",
+      "allowed": false
+    },
+    {
+      "url": "wss://localhost..",
+      "allowed": false
+    },
+    {
+      "url": "wss://[64:ff9b::7f00:1]",
+      "allowed": false
+    },
+    {
+      "url": "wss://relay",
+      "allowed": false
+    }
+  ],
+  "walletUris": [
+    {
+      "name": "valid multi-relay URI",
+      "uri": "nostr+walletconnect://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa?relay=wss%3A%2F%2Frelay.damus.io&relay=wss%3A%2F%2Fnos.lol&secret=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "ok": true,
+      "expect": {
+        "walletPubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "relays": [
+          "wss://relay.damus.io",
+          "wss://nos.lol"
+        ],
+        "secretHex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "name": "ws:// relay rejected",
+      "uri": "nostr+walletconnect://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa?relay=ws%3A%2F%2Frelay.damus.io&secret=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "ok": false
+    },
+    {
+      "name": "SSRF metadata relay rejected",
+      "uri": "nostr+walletconnect://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa?relay=wss%3A%2F%2F169.254.169.254&secret=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "ok": false
+    },
+    {
+      "name": "bad secret rejected",
+      "uri": "nostr+walletconnect://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa?relay=wss%3A%2F%2Frelay.damus.io&secret=zz",
+      "ok": false
+    },
+    {
+      "name": "no relay rejected",
+      "uri": "nostr+walletconnect://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa?secret=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "ok": false
+    }
+  ],
+  "builtUri": "nostr+walletconnect://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa?relay=wss%3A%2F%2Frelay.damus.io&relay=wss%3A%2F%2Fnos.lol&secret=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "paymentLinks": [
+    {
+      "name": "scruple: link with amount/label/message",
+      "text": "scruple:xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf?amount=1.5&label=Tip&message=Nice%20post",
+      "expect": {
+        "scheme": "scruple",
+        "address": "xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf",
+        "grains": "150000000",
+        "label": "Tip",
+        "message": "Nice post",
+        "legacy": false
+      }
+    },
+    {
+      "name": "payto link with XSL-prefixed amount and receiver-name",
+      "text": "payto://scruple/xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf?amount=XSL%3A0.5&receiver-name=Bob&message=Hi",
+      "expect": {
+        "scheme": "payto",
+        "address": "xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf",
+        "grains": "50000000",
+        "label": "Bob",
+        "message": "Hi",
+        "legacy": false
+      }
+    },
+    {
+      "name": "payto link with legacy hex address",
+      "text": "payto://scruple/xsl1:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "expect": {
+        "scheme": "payto",
+        "address": "xsl1:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+        "legacy": true
+      }
+    },
+    {
+      "name": "payto link without currency prefix",
+      "text": "payto://scruple/xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf?amount=2",
+      "expect": {
+        "scheme": "payto",
+        "address": "xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf",
+        "grains": "200000000",
+        "legacy": false
+      }
+    },
+    {
+      "name": "bare address is not a link",
+      "text": "xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf",
+      "expect": null
+    },
+    {
+      "name": "wrong currency rejected",
+      "text": "payto://scruple/xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf?amount=USD%3A1",
+      "expectError": true
+    },
+    {
+      "name": "legacy address in scruple: link rejected",
+      "text": "scruple:xsl1:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "expectError": true
+    },
+    {
+      "name": "duplicate field rejected",
+      "text": "payto://scruple/xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf?amount=1&amount=1",
+      "expectError": true
+    },
+    {
+      "name": "unknown req- field rejected",
+      "text": "payto://scruple/xsl1p4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sw4jpqf?req-foo=1",
+      "expectError": true
+    },
+    {
+      "name": "malformed address rejected",
+      "text": "scruple:notanaddress",
+      "expectError": true
+    },
+    {
+      "name": "testnet address parses without expected network",
+      "text": "scruple:txsl1pehxumnwdehxumnwdehxumnwdehxumnwdehxumnwdehxumnwdehxstt53fv",
+      "expect": {
+        "scheme": "scruple",
+        "address": "txsl1pehxumnwdehxumnwdehxumnwdehxumnwdehxumnwdehxumnwdehxstt53fv"
+      }
+    }
+  ]
+}

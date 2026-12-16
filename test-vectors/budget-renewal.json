@@ -1,0 +1,291 @@
+{
+  "$comment": "budget-renewal.json — BigInt grain budgets, renewal periods and auto-approve decisions.",
+  "periodSeconds": {
+    "daily": 86400,
+    "weekly": 604800,
+    "monthly": 2592000,
+    "yearly": 31536000,
+    "never": null
+  },
+  "renewals": [
+    {
+      "name": "not yet due → unchanged",
+      "connection": {
+        "clientPubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "label": "vector",
+        "allowedMethods": [
+          "get_info",
+          "get_balance",
+          "get_budget",
+          "pay_scruple",
+          "lookup_payment",
+          "make_scruple_address"
+        ],
+        "usedBudgetGrains": "100",
+        "renewalPeriod": "daily",
+        "renewsAt": 1000,
+        "revoked": false,
+        "totalBudgetGrains": "500000000"
+      },
+      "nowSec": 999,
+      "expect": {
+        "renews": false
+      }
+    },
+    {
+      "name": "exactly due → reset and advance one day",
+      "connection": {
+        "clientPubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "label": "vector",
+        "allowedMethods": [
+          "get_info",
+          "get_balance",
+          "get_budget",
+          "pay_scruple",
+          "lookup_payment",
+          "make_scruple_address"
+        ],
+        "usedBudgetGrains": "100",
+        "renewalPeriod": "daily",
+        "renewsAt": 1000,
+        "revoked": false,
+        "totalBudgetGrains": "500000000"
+      },
+      "nowSec": 1000,
+      "expect": {
+        "renews": true,
+        "usedBudgetGrains": "0",
+        "renewsAt": 87400
+      }
+    },
+    {
+      "name": "two periods late → advance three steps",
+      "connection": {
+        "clientPubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "label": "vector",
+        "allowedMethods": [
+          "get_info",
+          "get_balance",
+          "get_budget",
+          "pay_scruple",
+          "lookup_payment",
+          "make_scruple_address"
+        ],
+        "usedBudgetGrains": "100",
+        "renewalPeriod": "daily",
+        "renewsAt": 1000,
+        "revoked": false,
+        "totalBudgetGrains": "500000000"
+      },
+      "nowSec": 173805,
+      "expect": {
+        "renews": true,
+        "usedBudgetGrains": "0",
+        "renewsAt": 260200
+      }
+    },
+    {
+      "name": "no total budget → never renews",
+      "connection": {
+        "clientPubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "label": "vector",
+        "allowedMethods": [
+          "get_info",
+          "get_balance",
+          "get_budget",
+          "pay_scruple",
+          "lookup_payment",
+          "make_scruple_address"
+        ],
+        "usedBudgetGrains": "100",
+        "renewalPeriod": "daily",
+        "renewsAt": 1,
+        "revoked": false
+      },
+      "nowSec": 2000000000,
+      "expect": {
+        "renews": false
+      }
+    },
+    {
+      "name": "period never → never renews",
+      "connection": {
+        "clientPubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "label": "vector",
+        "allowedMethods": [
+          "get_info",
+          "get_balance",
+          "get_budget",
+          "pay_scruple",
+          "lookup_payment",
+          "make_scruple_address"
+        ],
+        "usedBudgetGrains": "100",
+        "renewalPeriod": "never",
+        "renewsAt": 1,
+        "revoked": false,
+        "totalBudgetGrains": "500000000"
+      },
+      "nowSec": 2000000000,
+      "expect": {
+        "renews": false
+      }
+    },
+    {
+      "name": "weekly renewal",
+      "connection": {
+        "clientPubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "label": "vector",
+        "allowedMethods": [
+          "get_info",
+          "get_balance",
+          "get_budget",
+          "pay_scruple",
+          "lookup_payment",
+          "make_scruple_address"
+        ],
+        "usedBudgetGrains": "1",
+        "renewalPeriod": "weekly",
+        "renewsAt": 500,
+        "revoked": false,
+        "totalBudgetGrains": "1"
+      },
+      "nowSec": 500,
+      "expect": {
+        "renews": true,
+        "usedBudgetGrains": "0",
+        "renewsAt": 605300
+      }
+    }
+  ],
+  "autoApprove": [
+    {
+      "name": "no budget configured → interactive",
+      "connection": {
+        "clientPubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "label": "vector",
+        "allowedMethods": [
+          "get_info",
+          "get_balance",
+          "get_budget",
+          "pay_scruple",
+          "lookup_payment",
+          "make_scruple_address"
+        ],
+        "usedBudgetGrains": "0",
+        "renewalPeriod": "daily",
+        "renewsAt": 1000,
+        "revoked": false
+      },
+      "amountGrains": "50000000",
+      "expect": {
+        "auto": false,
+        "quotaExceeded": false
+      }
+    },
+    {
+      "name": "within budget and cap → auto",
+      "connection": {
+        "clientPubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "label": "vector",
+        "allowedMethods": [
+          "get_info",
+          "get_balance",
+          "get_budget",
+          "pay_scruple",
+          "lookup_payment",
+          "make_scruple_address"
+        ],
+        "usedBudgetGrains": "0",
+        "renewalPeriod": "daily",
+        "renewsAt": 1000,
+        "revoked": false,
+        "totalBudgetGrains": "500000000",
+        "maxSinglePaymentGrains": "100000000"
+      },
+      "amountGrains": "100000000",
+      "expect": {
+        "auto": true,
+        "quotaExceeded": false
+      }
+    },
+    {
+      "name": "over max_single_payment → interactive (not quota)",
+      "connection": {
+        "clientPubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "label": "vector",
+        "allowedMethods": [
+          "get_info",
+          "get_balance",
+          "get_budget",
+          "pay_scruple",
+          "lookup_payment",
+          "make_scruple_address"
+        ],
+        "usedBudgetGrains": "0",
+        "renewalPeriod": "daily",
+        "renewsAt": 1000,
+        "revoked": false,
+        "totalBudgetGrains": "500000000",
+        "maxSinglePaymentGrains": "100000000"
+      },
+      "amountGrains": "100000001",
+      "expect": {
+        "auto": false,
+        "quotaExceeded": false
+      }
+    },
+    {
+      "name": "would exceed total → QUOTA_EXCEEDED",
+      "connection": {
+        "clientPubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "label": "vector",
+        "allowedMethods": [
+          "get_info",
+          "get_balance",
+          "get_budget",
+          "pay_scruple",
+          "lookup_payment",
+          "make_scruple_address"
+        ],
+        "usedBudgetGrains": "450000000",
+        "renewalPeriod": "daily",
+        "renewsAt": 1000,
+        "revoked": false,
+        "totalBudgetGrains": "500000000",
+        "maxSinglePaymentGrains": "100000000"
+      },
+      "amountGrains": "50000001",
+      "expect": {
+        "auto": false,
+        "quotaExceeded": true
+      }
+    },
+    {
+      "name": "lands exactly on total → auto",
+      "connection": {
+        "clientPubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "label": "vector",
+        "allowedMethods": [
+          "get_info",
+          "get_balance",
+          "get_budget",
+          "pay_scruple",
+          "lookup_payment",
+          "make_scruple_address"
+        ],
+        "usedBudgetGrains": "450000000",
+        "renewalPeriod": "daily",
+        "renewsAt": 1000,
+        "revoked": false,
+        "totalBudgetGrains": "500000000",
+        "maxSinglePaymentGrains": "100000000"
+      },
+      "amountGrains": "50000000",
+      "expect": {
+        "auto": true,
+        "quotaExceeded": false
+      }
+    }
+  ]
+}

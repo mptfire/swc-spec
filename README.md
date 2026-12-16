@@ -51,6 +51,7 @@ All monetary values use **`grains`** (`1 XSL = 100,000,000 grains`, dust relay f
 
 * **Full Specification:** [`SPEC-SWC-SCRAPS.md`](SPEC-SWC-SCRAPS.md)
 * **Release `v0.1.0` (Markdown + PDF + `SHA256SUMS.txt`):** https://github.com/mptfire/swc-spec/releases/tag/v0.1.0
+* **Test Vectors:** [`test-vectors/`](test-vectors/) — language-neutral JSON conformance fixtures (URI/SSRF, `nip44_v2` envelopes, grain budget rollovers, `kind:9323` receipt verification)
 * **Nostr / GRASP Mirror (`ngit`):** `nostr://npub1zsyt45zfh2u28zuhvp66lljp8s6jrwlw7ckvfn34255e7jt37t9qx0xwsm/relay.ngit.dev/swc-spec`
 * **Live Web Client:** https://firewisp.de
 
