@@ -4,6 +4,25 @@ All notable changes to the SWC & L1 Scraps specification are recorded here.
 The format follows a simplified Keep-a-Changelog convention; this is a
 specification, not software, so entries describe normative text changes.
 
+## [0.2.0-draft] — 2026-12-31 (Part III v0.2 — browser provider API)
+
+- **Part III rewritten (v0.2):** event-based multi-provider discovery
+  (`swc:requestProvider` / `swc:announceProvider`, EIP-6963-style) is now the
+  primary discovery mechanism; `window.swc` is the dedicated fallback; the
+  `window.scruple` singleton is demoted to a non-clobbering legacy shim
+  (`typeof === "undefined"` guard, `try/catch`, `configurable: true`).
+- **Reserved non-SWC dApp names:** `connect`, `disconnect`, `getAddress`,
+  `getPublicKey`, `getNetwork`, `getNodeInfo`, `signMessage`, `signTransaction`,
+  generic verbs (`send`, `pay`, `getBalance`, `request`, `enable`) and global
+  push events (`accountsChanged`, `networkChanged`, `chainChanged`) are OUT OF
+  SCOPE for `SwcWindowProvider`; future SWC events use the `swc:` prefix and are
+  origin-scoped (approved connections only).
+- **Client rules:** mandatory capability check (`isSwcProvider`), rail gating on
+  `getInfo().extensions` (`scruple_l1` / `scruple_ecash`), chooser on multiple
+  providers, dynamic per-site (Option B) activation first-class.
+- **README:** references **NIP-E2: Scruple Tips** (`kind:10022`/`kind:9322`,
+  nostr-protocol/nips#2579, official number assigned 2026-12-30).
+
 ## [0.1.0-draft] — 2026-12-15 (Phase 1 review fixes, working draft)
 
 Senior-dev review fixes applied before public release. All entries are

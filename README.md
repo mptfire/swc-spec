@@ -66,6 +66,7 @@ All monetary values use **`grains`** (`1 XSL = 100,000,000 grains`, dust relay f
   `kind:13194` `extensions` namespace (`scruple_l1`).
 * [`nostr-protocol/nips#2584`](https://github.com/nostr-protocol/nips/pull/2584) — NIP-A3 `"scruple"` `payto` type
 * [`nostr-protocol/nips#2585`](https://github.com/nostr-protocol/nips/pull/2585) — `kind:9323` Layer 1 Scrap Receipts draft
+* [`nostr-protocol/nips#2579`](https://github.com/nostr-protocol/nips/pull/2579) — **NIP-E2: Scruple Tips** (`kind:10022` / `kind:9322`, SIP-0002 eCash tips; official number assigned 2026-12-30; implementations list includes Firewisp)
 
 ---
 

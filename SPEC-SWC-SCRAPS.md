@@ -1,10 +1,10 @@
 # Scruple Wallet Connect (SWC) & Layer 1 Scraps Specification
 
-**Status:** Draft v0.1 (2026-12)
+**Status:** Draft v0.2 (2026-12-31) — Part III v0.2 (event-based multi-provider discovery; supersedes v0.1 `window.scruple` singleton)
 **Scope:**
 1. **Part I — Scruple L1 Scraps:** Address discovery (NIP-A3) and trustless, chain-verifiable Nostr Scrap receipts.
 2. **Part II — Scruple Wallet Connect (SWC):** A NIP-47 extension (`scruple_l1`) for sovereign client ↔ wallet RPC over Nostr relays.
-3. **Part III — Local Provider Binding (`window.scruple`):** Optional 1:1 browser extension interface sharing the identical RPC schema.
+3. **Part III — Browser Provider API (v0.2):** Event-based multi-provider discovery (`swc:requestProvider` / `swc:announceProvider`), dedicated `window.swc` fallback, non-clobbering `window.scruple` legacy shim, reserved non-SWC dApp names, 1:1 NIP-47 RPC schema.
 
 ---
 
@@ -298,24 +298,208 @@ Codes marked **NIP-47** are inherited unchanged from the NIP-47 core error list;
 
 ---
 
-## Part III — Optional `window.scruple` Browser Provider
+## Part III — Browser Provider API (`swc-spec` v0.2)
 
-A Firefox/Chrome SWC wallet extension MAY additionally inject `window.scruple` into web pages using the exact same method names and JSON shapes:
+Status: **Draft v0.2.0** · Supersedes Part III (`window.scruple` singleton) of v0.1.0
+Keywords: The key words `MUST`, `MUST NOT`, `REQUIRED`, `SHOULD`, `SHOULD NOT`, and `MAY` are to be interpreted as described in RFC 2119.
+
+### 3.1 Motivation & Multi-Wallet Coexistence
+
+In v0.1.0, SWC browser extensions injected a frozen singleton directly onto `window.scruple`. As the Scruple browser ecosystem grows (including dApp-oriented providers that also bind `window.scruple` with session methods such as `connect()` and `signMessage()`), a single mutable global creates load-order races, silent clobbering, and false-positive feature detection.
+
+Part III v0.2 establishes **event-based multi-provider discovery** (`swc:requestProvider` / `swc:announceProvider`) as the primary discovery mechanism, introduces a dedicated `window.swc` fallback, demotes `window.scruple` to a **non-clobbering legacy shim**, and reserves non-SWC dApp identifiers to prevent method and event collisions.
+
+---
+
+### 3.2 Provider Object Contract (`SwcWindowProvider`)
+
+An SWC browser provider exposes `camelCase` methods mirroring the NIP-47 SWC RPC surface (Part II and `scruple_ecash` / NIP-E2) over the page's `MAIN` world.
 
 ```ts
-interface WindowScruple {
-  getInfo(): Promise<GetInfoResult>;
-  getBalance(): Promise<GetBalanceResult>;
-  getBudget(): Promise<GetBudgetResult>;
+export interface SwcWindowProvider {
+  /** Discriminator identifying SWC provider contract version. */
+  readonly swcVersion: "0.2.0";
+  /** Reverse-DNS identifier of the wallet (e.g., "de.firewisp.scrapper-wallet"). */
+  readonly rdns: string;
+
+  // Core L1 rail ("scruple_l1") — REQUIRED
+  getInfo(): Promise<SwcGetInfoResult>;
   payScruple(params: PayScrupleParams): Promise<PayScrupleResult>;
   lookupPayment(params: LookupPaymentParams): Promise<LookupPaymentResult>;
-  makeScrupleAddress(params?: { label?: string }): Promise<{ address: string }>;
+
+  // Federated eCash rail ("scruple_ecash" / NIP-E2) — OPTIONAL
+  // MUST only be advertised in getInfo().extensions when backed by a live eCash engine.
+  getEcashInfo?(): Promise<GetEcashInfoResult>;
+  getEcashBalance?(params?: GetEcashBalanceParams): Promise<GetEcashBalanceResult>;
+  payEcashTip?(params: PayEcashTipParams): Promise<PayEcashTipResult>;
+  claimEcashTip?(params: ClaimEcashTipParams): Promise<ClaimEcashTipResult>;
+  lookupEcashPayment?(params: LookupEcashPaymentParams): Promise<LookupEcashPaymentResult>;
 }
 ```
 
-### Client Routing Priority (Nostr web clients)
+**Provider invariants:**
+1. **Immutability:** The provider object and its `info` metadata MUST be frozen with `Object.freeze()` before exposure to the `MAIN` world so page scripts cannot tamper with payment methods or spoof metadata.
+2. **1:1 NIP-47 verb discipline:** Every method on `SwcWindowProvider` MUST be the exact `camelCase` counterpart of a defined SWC RPC method and MUST accept and return identical JSON-serializable structures (unsigned base-10 integer strings for all grain amounts; never IEEE-754 numbers).
+3. **Zero secret exposure:** Seed phrases, SIP-0003 device codes (`xslsubA…`), SQIsign private keys, and unspent eCash bearer proofs MUST NOT enter the `MAIN` world or page storage.
+4. **Structured errors:** Rejected promises MUST surface canonical SWC error codes (e.g., `WALLET_LOCKED`, `QUOTA_EXCEEDED`, `NOT_IMPLEMENTED`, `UNSUPPORTED_MINT`, `INVALID_SCRUPLE_PUBKEY`, `INVALID_TOKEN`, `TOKEN_ALREADY_SPENT`, `MINT_UNAVAILABLE`).
 
-A Nostr client writes **one** Scrap UI backed by a single `ScrupleProvider` interface (the names below are illustrative):
-1. **Paired SWC URI** (NIP-47 over relays — works across web clients and devices).
-2. **`window.scruple`** (if an SWC browser extension is installed in the browser).
-3. **Static-QR fallback** (a static QR modal plus chain watcher for unpaired visitors).
+---
+
+### 3.3 Primary Discovery: `swc:requestProvider` & `swc:announceProvider`
+
+Inspired by EIP-6963, SWC v0.2 uses an order-independent, two-way `CustomEvent` handshake on `window`.
+
+#### 3.3.1 Announcement Payload
+
+```ts
+export interface SwcProviderInfo {
+  /**
+   * Ephemeral RFC 4122 UUIDv4 unique to this document/page load.
+   * MUST be freshly generated per document context to prevent cross-origin tracking.
+   */
+  readonly uuid: string;
+  /** Reverse-DNS wallet identifier (e.g., "de.firewisp.scrapper-wallet"). */
+  readonly rdns: string;
+  /** Human-readable wallet name (e.g., "Scrapper Wallet"). */
+  readonly name: string;
+  /**
+   * Self-contained data URI ("data:image/svg+xml;..." or "data:image/png;..." or "data:image/webp;..."),
+   * recommended >= 96x96. MUST NOT be an external http(s):// URL.
+   */
+  readonly icon: string;
+  /** SWC browser provider spec version implemented by this object. */
+  readonly specVersion: "0.2.0";
+  /** Protocol capability tags supported by this announced provider. MUST include "swc". */
+  readonly protocols: readonly string[];
+}
+
+export interface SwcAnnounceDetail {
+  readonly info: Readonly<SwcProviderInfo>;
+  readonly provider: Readonly<SwcWindowProvider>;
+}
+```
+
+#### 3.3.2 Wallet Injection Lifecycle
+
+Upon injection into a page's `MAIN` world (whether statically on load or dynamically after a user grants per-origin permission), an SWC wallet MUST:
+
+1. Construct `detail = Object.freeze({ info: Object.freeze(info), provider: Object.freeze(provider) })` with `info.protocols` frozen and containing `"swc"`.
+2. Register a listener for `"swc:requestProvider"` on `window` that dispatches a new `CustomEvent("swc:announceProvider", { detail })`.
+3. Immediately dispatch `new CustomEvent("swc:announceProvider", { detail })` once on `window`.
+
+```ts
+function announceSwcProvider(info: SwcProviderInfo, provider: SwcWindowProvider): void {
+  const detail: SwcAnnounceDetail = Object.freeze({
+    info: Object.freeze({ ...info, protocols: Object.freeze([...info.protocols]) }),
+    provider: Object.freeze(provider),
+  });
+
+  const emit = () => {
+    window.dispatchEvent(new CustomEvent<SwcAnnounceDetail>("swc:announceProvider", { detail }));
+  };
+
+  window.addEventListener("swc:requestProvider", emit);
+  emit();
+}
+```
+
+This handshake MUST execute **before** and **independently of** any legacy `window` property attachment. Even if another extension has already claimed or locked `window.scruple`, `swc:announceProvider` MUST still succeed.
+
+---
+
+### 3.4 Non-Clobbering Global Shims (`window.swc` & `window.scruple`)
+
+To preserve backwards compatibility with v0.1 clients while eliminating fatal collisions with non-SWC Scruple wallets:
+
+1. **Dedicated SWC fallback (`window.swc`):** Wallets SHOULD attach the frozen `provider` to `window.swc` only when `typeof (window as any).swc === "undefined"`.
+2. **Legacy shim (`window.scruple`):** Wallets MAY attach the frozen `provider` to `window.scruple` **only** when `typeof (window as any).scruple === "undefined"`.
+3. **Non-clobbering & crash-safe rules:**
+   - Wallets MUST NOT overwrite, delete, wrap, or mutate an existing `window.scruple` or `window.swc` property defined by another extension.
+   - Attachment MUST be wrapped in `try / catch` so a non-configurable pre-existing global never aborts script execution or prevents `swc:announceProvider` from running.
+   - The property descriptor SHOULD set `writable: false, enumerable: true, configurable: true` (relying on `Object.freeze(provider)` to protect the object's methods while avoiding hard `TypeError` traps for cooperating extensions).
+
+```ts
+function attachNonClobberingShim(
+  key: "swc" | "scruple",
+  provider: Readonly<SwcWindowProvider>,
+): void {
+  try {
+    if (typeof (window as Record<string, unknown>)[key] !== "undefined") {
+      return;
+    }
+    Object.defineProperty(window, key, {
+      value: provider,
+      writable: false,
+      enumerable: true,
+      configurable: true,
+    });
+  } catch {
+    // Another extension already locked this global; swc:announceProvider remains authoritative.
+  }
+}
+```
+
+---
+
+### 3.5 Client Discovery & Feature-Detection Rules
+
+Web applications (e.g., Nostr clients) integrating SWC v0.2 MUST follow this discovery and validation sequence:
+
+1. **Prefer event discovery:** Register a persistent `window.addEventListener("swc:announceProvider", onAnnounce)` listener **before** dispatching `window.dispatchEvent(new Event("swc:requestProvider"))`. Keeping the listener active for the page lifetime allows wallets granted dynamically via least-privilege per-site permissions (`optional_host_permissions`) to appear automatically without requiring a manual page reload.
+2. **Validate announced payloads:** Clients MUST ignore any `swc:announceProvider` event where:
+   - `detail?.info` or `detail?.provider` is missing,
+   - `!Array.isArray(detail.info.protocols) || !detail.info.protocols.includes("swc")`,
+   - `typeof detail.info.rdns !== "string"` or `typeof detail.info.uuid !== "string"`,
+   - `detail.info.icon` is not a `data:image/` URI, or
+   - the provider fails the SWC capability check below.
+3. **Deduplicate & present chooser:** Deduplicate announced providers by `info.uuid` (falling back to `info.rdns`). When multiple valid SWC providers respond, the client SHOULD display a wallet chooser using `info.name` and `info.icon` rather than picking arbitrarily.
+4. **Safe fallback order:** If no provider responds via `swc:announceProvider`, clients MAY inspect `window.swc` first and `window.scruple` second — **only** after passing the mandatory capability check.
+5. **Mandatory SWC capability check (NO bare truthy check):**
+   Clients MUST NOT treat `Boolean(window.scruple)` as proof of an SWC wallet. Before treating any candidate object `p` as an `SwcWindowProvider`, clients MUST verify:
+
+```ts
+export function isSwcProvider(candidate: unknown): candidate is SwcWindowProvider {
+  if (typeof candidate !== "object" || candidate === null) return false;
+  const p = candidate as Record<string, unknown>;
+  return (
+    typeof p.getInfo === "function" &&
+    typeof p.payScruple === "function" &&
+    typeof p.lookupPayment === "function"
+  );
+}
+```
+
+6. **Rail capability gating:** Clients MUST call `await provider.getInfo()` and inspect `extensions` before rendering or calling optional rails:
+   - L1 Scrap payments (`payScruple`, `lookupPayment`): gate on `extensions.includes("scruple_l1")`.
+   - NIP-E2 eCash tips (`getEcashInfo`, `getEcashBalance`, `payEcashTip`, `claimEcashTip`, `lookupEcashPayment`): gate strictly on `extensions.includes("scruple_ecash")` AND `typeof provider.payEcashTip === "function"`. Clients MUST NOT send eCash calls to L1-only providers.
+
+---
+
+### 3.6 Reserved Names & Event Namespacing
+
+To prevent semantic collisions with session-based Scruple dApp providers (such as Scrumple) and preserve cross-origin privacy:
+
+#### 3.6.1 Reserved Non-SWC Identifiers
+
+The following method and event names are explicitly **OUT OF SCOPE** for `SwcWindowProvider` and MUST NOT be added to SWC provider objects:
+
+| Category | Reserved Names (Non-SWC dApp Surface) | Rationale |
+|---|---|---|
+| Session & identity methods | `connect`, `disconnect`, `getAddress`, `getPublicKey`, `getNetwork`, `getNodeInfo`, `signMessage`, `signTransaction` | Belong to stateful dApp/EIP-1193-style Scruple providers; SWC is a stateless payment/tipping bridge mirroring NIP-47. |
+| Generic unprefixed verbs | `send`, `pay`, `getBalance`, `request`, `enable` | Ambiguous across L1 vs. eCash rails and high collision risk with other browser wallets. |
+| Global dApp push events | `accountsChanged`, `networkChanged`, `chainChanged`, `connect`, `disconnect` | Broadcast state changes across tabs conflict with SWC's stateless model and Electuary/Option B privacy posture. |
+
+If a wallet implements both SWC and a dApp signing API, it SHOULD expose them as separate provider objects (or announce distinct protocol tags) rather than merging session dApp methods onto `SwcWindowProvider`.
+
+#### 3.6.2 Namespacing for Future SWC Events
+
+Any reactive notifications added in future revisions of `swc-spec` (for example, vault lock/unlock transitions or live capability changes when eCash is toggled) MUST adhere to two rules:
+
+1. **Prefixing:** Event names MUST use the `swc:` prefix — e.g., `swc:locked`, `swc:unlocked`, `swc:capabilitiesChanged`.
+2. **Origin-scoped privacy:** Wallets MUST emit SWC state events **only** to origins that already hold an active, user-approved SWC connection (or explicit per-site grant). Wallets MUST NOT broadcast vault lock state, balance changes, or active network switches to unapproved tabs.
+
+---
+
+### 3.7 Least-Privilege Injection Compatibility (MV3)
+
+SWC v0.2 wallets SHOULD avoid broad static `https://*/*` content-script injection in favor of default known origins plus user-initiated per-site grants (`optional_host_permissions` + dynamic `scripting.registerContentScripts()`). Because `swc:announceProvider` fires immediately upon script injection and does not depend on racing page load, dynamic per-site activation is first-class under Part III v0.2.
