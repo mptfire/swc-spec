@@ -486,7 +486,7 @@ The following method and event names are explicitly **OUT OF SCOPE** for `SwcWin
 | Category | Reserved Names (Non-SWC dApp Surface) | Rationale |
 |---|---|---|
 | Session & identity methods | `connect`, `disconnect`, `getAddress`, `getPublicKey`, `getNetwork`, `getNodeInfo`, `signMessage`, `signTransaction` | Belong to stateful dApp/EIP-1193-style Scruple providers; SWC is a stateless payment/tipping bridge mirroring NIP-47. |
-| Generic unprefixed verbs | `send`, `pay`, `request`, `enable` | Ambiguous across L1 vs. eCash rails and high collision risk with other browser wallets. (`getBalance` is **not** reserved: it is the 1:1 camelCase of the L1 `get_balance` RPC; eCash uses the distinct `getEcashBalance`.) |
+| Generic unprefixed verbs | `send`, `pay`, `getBalance`, `request`, `enable` | Ambiguous across L1 vs. eCash rails and high collision risk with other browser wallets. |
 | Global dApp push events | `accountsChanged`, `networkChanged`, `chainChanged`, `connect`, `disconnect` | Broadcast state changes across tabs conflict with SWC's stateless model and Electuary/Option B privacy posture. |
 
 If a wallet implements both SWC and a dApp signing API, it SHOULD expose them as separate provider objects (or announce distinct protocol tags) rather than merging session dApp methods onto `SwcWindowProvider`.
