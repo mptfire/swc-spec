@@ -5,7 +5,6 @@
 <p align="center">
   <a href="https://github.com/mptfire/swc-spec/releases/tag/v0.1.0"><img src="https://img.shields.io/badge/spec-v0.1.0-8B5CF6?style=flat-square" alt="Spec v0.1.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-CC0--1.0-10B981?style=flat-square" alt="CC0-1.0 License" /></a>
-  <a href="https://firewisp.de"><img src="https://img.shields.io/badge/live%20client-firewisp.de-13161B?style=flat-square" alt="Live Client firewisp.de" /></a>
 </p>
 
 # Scruple Wallet Connect (SWC) & Layer 1 Scraps
@@ -49,11 +48,15 @@ All monetary values use **`grains`** (`1 XSL = 100,000,000 grains`, dust relay f
 
 ## Specification & Artifacts
 
-* **Full Specification:** [`SPEC-SWC-SCRAPS.md`](SPEC-SWC-SCRAPS.md)
+* **Full Specification (`scruple_l1` + Part III browser provider):** [`SPEC-SWC-SCRAPS.md`](SPEC-SWC-SCRAPS.md)
+* **eCash Extension Spec (`scruple_ecash` RPCs, §6.3 NIP-78 backup, `v0.5.0` optional provider contract):** [`SPEC-SWC-ECASH.md`](SPEC-SWC-ECASH.md) (canonical for `v0.4.4`)
 * **Release `v0.1.0` (Markdown + PDF + `SHA256SUMS.txt`):** https://github.com/mptfire/swc-spec/releases/tag/v0.1.0
-* **Test Vectors:** [`test-vectors/`](test-vectors/) — language-neutral JSON conformance fixtures (URI/SSRF, `nip44_v2` envelopes, grain budget rollovers, `kind:9323` receipt verification)
+* **Test Vectors:** [`test-vectors/`](test-vectors/) — language-neutral JSON conformance fixtures (URI/SSRF, `nip44_v2` envelopes, grain budget rollovers, `kind:9323` receipts, `scruple_ecash` methods/outcomes, §6.3 NIP-78 backup)
 * **Nostr / GRASP Mirror (`ngit`):** `nostr://npub1zsyt45zfh2u28zuhvp66lljp8s6jrwlw7ckvfn34255e7jt37t9qx0xwsm/relay.ngit.dev/swc-spec`
-* **Live Web Client:** https://firewisp.de
+
+### Reference Implementations
+
+* **Reference Web Nostr Client (dual-rail SWC + NIP-E2 tips):** [Fire Wisp Web](https://firewisp.de) — live `kind:10022` settings and `kind:9322` tipping against conformant SWC wallets.
 
 ### Upstream Trackers
 
@@ -66,7 +69,7 @@ All monetary values use **`grains`** (`1 XSL = 100,000,000 grains`, dust relay f
   `kind:13194` `extensions` namespace (`scruple_l1`).
 * [`nostr-protocol/nips#2584`](https://github.com/nostr-protocol/nips/pull/2584) — NIP-A3 `"scruple"` `payto` type
 * [`nostr-protocol/nips#2585`](https://github.com/nostr-protocol/nips/pull/2585) — `kind:9323` Layer 1 Scrap Receipts draft
-* [`nostr-protocol/nips#2579`](https://github.com/nostr-protocol/nips/pull/2579) — **NIP-E2: Scruple Tips** (`kind:10022` / `kind:9322`, SIP-0002 eCash tips; official number assigned 2026-12-30; implementations list includes Firewisp)
+* [`nostr-protocol/nips#2579`](https://github.com/nostr-protocol/nips/pull/2579) — **NIP-E2: Scruple Tips** (`kind:10022` / `kind:9322`, SIP-0002 eCash tips; official number assigned 2026-12-30)
 
 ---
 

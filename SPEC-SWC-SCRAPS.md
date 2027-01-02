@@ -313,13 +313,15 @@ Part III v0.2 establishes **event-based multi-provider discovery** (`swc:request
 
 ### 3.2 Provider Object Contract (`SwcWindowProvider`)
 
-An SWC browser provider exposes `camelCase` methods mirroring the NIP-47 SWC RPC surface (Part II and `scruple_ecash` / NIP-E2) over the page's `MAIN` world.
+An SWC browser provider exposes `camelCase` methods mirroring the NIP-47 SWC RPC surface over the page's `MAIN` world.
+
+**Transport version scope:** in `v0.4.x` (including `v0.4.2`), browser providers (`window.swc`, `window.scruple` and `swc:announceProvider` payloads) are **Layer 1 only** — eCash (`scruple_ecash` / NIP-E2) runs exclusively over Relay SWC (`nostr+walletconnect://`), and `v0.4.x` providers MUST NOT expose `getEcashInfo`/`payEcashTip` or advertise `"scruple_ecash"` on the in-page provider. The optional camelCase `scruple_ecash` methods below are reserved for **`v0.5.0+`** opt-in in-page providers governed by the `v0.5.0` provider addendum in [`SPEC-SWC-ECASH.md`](SPEC-SWC-ECASH.md).
 
 ```ts
 export interface SwcWindowProvider {
   /** Discriminator identifying SWC provider contract version. */
   readonly swcVersion: "0.2.0";
-  /** Reverse-DNS identifier of the wallet (e.g., "de.firewisp.scrapper-wallet"). */
+  /** Reverse-DNS identifier of the wallet (e.g., "org.example.swc-wallet"). */
   readonly rdns: string;
 
   // Core L1 rail ("scruple_l1") — REQUIRED
@@ -327,8 +329,9 @@ export interface SwcWindowProvider {
   payScruple(params: PayScrupleParams): Promise<PayScrupleResult>;
   lookupPayment(params: LookupPaymentParams): Promise<LookupPaymentResult>;
 
-  // Federated eCash rail ("scruple_ecash" / NIP-E2) — OPTIONAL
-  // MUST only be advertised in getInfo().extensions when backed by a live eCash engine.
+  // Federated eCash rail ("scruple_ecash" / NIP-E2) — v0.5.0+ OPTIONAL ONLY (absent in v0.4.x)
+  // NEVER present in v0.4.x (v0.4.x eCash is Relay-SWC-only). In v0.5.0+ MUST only be
+  // exposed to explicitly approved origins after origin permission grant.
   getEcashInfo?(): Promise<GetEcashInfoResult>;
   getEcashBalance?(params?: GetEcashBalanceParams): Promise<GetEcashBalanceResult>;
   payEcashTip?(params: PayEcashTipParams): Promise<PayEcashTipResult>;
@@ -358,9 +361,9 @@ export interface SwcProviderInfo {
    * MUST be freshly generated per document context to prevent cross-origin tracking.
    */
   readonly uuid: string;
-  /** Reverse-DNS wallet identifier (e.g., "de.firewisp.scrapper-wallet"). */
+  /** Reverse-DNS wallet identifier (e.g., "org.example.swc-wallet"). */
   readonly rdns: string;
-  /** Human-readable wallet name (e.g., "Scrapper Wallet"). */
+  /** Human-readable wallet name (e.g., "Example Scruple Wallet"). */
   readonly name: string;
   /**
    * Self-contained data URI ("data:image/svg+xml;..." or "data:image/png;..." or "data:image/webp;..."),
@@ -471,7 +474,7 @@ export function isSwcProvider(candidate: unknown): candidate is SwcWindowProvide
 
 6. **Rail capability gating:** Clients MUST call `await provider.getInfo()` and inspect `extensions` before rendering or calling optional rails:
    - L1 Scrap payments (`payScruple`, `lookupPayment`): gate on `extensions.includes("scruple_l1")`.
-   - NIP-E2 eCash tips (`getEcashInfo`, `getEcashBalance`, `payEcashTip`, `claimEcashTip`, `lookupEcashPayment`): gate strictly on `extensions.includes("scruple_ecash")` AND `typeof provider.payEcashTip === "function"`. Clients MUST NOT send eCash calls to L1-only providers.
+   - NIP-E2 eCash tips: in **`v0.4.x`**, clients MUST use Relay SWC (`nostr+walletconnect://`) and gate strictly on the wallet's relay `kind:13194` / SWC `get_info` `extensions` including `"scruple_ecash"` (never call eCash methods on `window.scruple`/`window.swc` in `v0.4.x`). Only for **`v0.5.0+`** providers MAY clients use in-page `getEcashInfo`/`getEcashBalance`/`payEcashTip`/`claimEcashTip`/`lookupEcashPayment`, and only after origin permission when `extensions.includes("scruple_ecash")` AND `typeof provider.payEcashTip === "function"`. Clients MUST NOT send eCash calls to L1-only providers.
 
 ---
 

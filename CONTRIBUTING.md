@@ -1,8 +1,8 @@
 # Contributing to the SWC specification
 
 This repository holds the specification text only (no implementation code).
-All changes are to `SPEC-SWC-SCRAPS.md`, `README.md`, `CHANGELOG.md` or
-`CONTRIBUTING.md`.
+Changes may touch `SPEC-SWC-SCRAPS.md`, `SPEC-SWC-ECASH.md`, `README.md`,
+`CHANGELOG.md`, `CONTRIBUTING.md`, or `test-vectors/`.
 
 ## Process
 
@@ -35,5 +35,6 @@ By contributing you agree your contribution is released under CC0-1.0
 
 ## Implementations
 
-Reference implementations are maintained in a separate, MIT-licensed
-repository (`scruple-wallet-connect`). This repository does not accept code.
+Reference implementations live in their own repositories and are licensed
+separately by their authors. This repository accepts specification and test-vector
+text under CC0-1.0 only (no implementation code).
