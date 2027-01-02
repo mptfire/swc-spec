@@ -1,0 +1,349 @@
+{
+  "_comment": "scruple_ecash RPC conformance vectors (CC0-1.0). Param validation per SPEC-SWC-ECASH.md; canonical kind_9322_tags per NIP-E2 Appendix A / SIP-0002; Model A canonical kind_10022_tags.",
+  "constants": {
+    "kind_config": 10022,
+    "kind_tip": 9322,
+    "scruple_pubkey_len": 166,
+    "context_domain": "scruple-nostr-tip-v1"
+  },
+  "fixtures": {
+    "scruple_pubkey": "ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+    "federation_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "sender": "1111111111111111111111111111111111111111111111111111111111111111",
+    "recipient": "2222222222222222222222222222222222222222222222222222222222222222",
+    "target_event_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "scash_token": "scashA3qP7wXk9R2vTnJmLe5yHc8sBgF1dUaZoQ6iW4rE7tYnKxjM2vCsHbN9pDgLk5fV"
+  },
+  "pay_ecash_tip": {
+    "valid_params": {
+      "idempotency_key": "0b3ee1a1-6c4d-4f62-9d2e-9f7f5b4c8a11",
+      "federation_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "recipient_scruple_pubkey": "ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+      "recipient_nostr_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+      "sender_nostr_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+      "amount_grains": "150000000",
+      "target_event_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "target_a_tag": "30311:firewisp.de:stream-42",
+      "target_kind": 30311,
+      "memo": "nice post!"
+    },
+    "kind_9322_tags": [
+      [
+        "scash",
+        "scashA3qP7wXk9R2vTnJmLe5yHc8sBgF1dUaZoQ6iW4rE7tYnKxjM2vCsHbN9pDgLk5fV"
+      ],
+      [
+        "salt",
+        "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef"
+      ],
+      [
+        "p",
+        "2222222222222222222222222222222222222222222222222222222222222222"
+      ],
+      [
+        "u",
+        "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "https://mint.example/fed"
+      ],
+      [
+        "amount",
+        "150000000"
+      ],
+      [
+        "e",
+        "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      ],
+      [
+        "a",
+        "30311:firewisp.de:stream-42"
+      ],
+      [
+        "k",
+        "30311"
+      ]
+    ],
+    "kind_9322_tags_minimal": [
+      [
+        "scash",
+        "scashA3qP7wXk9R2vTnJmLe5yHc8sBgF1dUaZoQ6iW4rE7tYnKxjM2vCsHbN9pDgLk5fV"
+      ],
+      [
+        "p",
+        "2222222222222222222222222222222222222222222222222222222222222222"
+      ],
+      [
+        "u",
+        "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      ],
+      [
+        "amount",
+        "5000"
+      ]
+    ],
+    "invalid_cases": [
+      {
+        "name": "short scruple pubkey",
+        "params": {
+          "idempotency_key": "0b3ee1a1-6c4d-4f62-9d2e-9f7f5b4c8a11",
+          "federation_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "recipient_scruple_pubkey": "ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababa",
+          "recipient_nostr_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "sender_nostr_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "amount_grains": "150000000",
+          "target_event_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "target_a_tag": "30311:firewisp.de:stream-42",
+          "target_kind": 30311,
+          "memo": "nice post!"
+        },
+        "error": "INVALID_SCRUPLE_PUBKEY"
+      },
+      {
+        "name": "non-hex scruple pubkey",
+        "params": {
+          "idempotency_key": "0b3ee1a1-6c4d-4f62-9d2e-9f7f5b4c8a11",
+          "federation_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "recipient_scruple_pubkey": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+          "recipient_nostr_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "sender_nostr_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "amount_grains": "150000000",
+          "target_event_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "target_a_tag": "30311:firewisp.de:stream-42",
+          "target_kind": 30311,
+          "memo": "nice post!"
+        },
+        "error": "INVALID_SCRUPLE_PUBKEY"
+      },
+      {
+        "name": "zero amount",
+        "params": {
+          "idempotency_key": "0b3ee1a1-6c4d-4f62-9d2e-9f7f5b4c8a11",
+          "federation_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "recipient_scruple_pubkey": "ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+          "recipient_nostr_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "sender_nostr_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "amount_grains": "0",
+          "target_event_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "target_a_tag": "30311:firewisp.de:stream-42",
+          "target_kind": 30311,
+          "memo": "nice post!"
+        },
+        "error": "DUST_AMOUNT"
+      },
+      {
+        "name": "float amount",
+        "params": {
+          "idempotency_key": "0b3ee1a1-6c4d-4f62-9d2e-9f7f5b4c8a11",
+          "federation_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "recipient_scruple_pubkey": "ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+          "recipient_nostr_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "sender_nostr_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "amount_grains": "1.5",
+          "target_event_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "target_a_tag": "30311:firewisp.de:stream-42",
+          "target_kind": 30311,
+          "memo": "nice post!"
+        },
+        "error": "DUST_AMOUNT"
+      },
+      {
+        "name": "short sender pubkey",
+        "params": {
+          "idempotency_key": "0b3ee1a1-6c4d-4f62-9d2e-9f7f5b4c8a11",
+          "federation_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "recipient_scruple_pubkey": "ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+          "recipient_nostr_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "sender_nostr_pubkey": "111111111111111111111111111111111111111111111111111111111111111",
+          "amount_grains": "150000000",
+          "target_event_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "target_a_tag": "30311:firewisp.de:stream-42",
+          "target_kind": 30311,
+          "memo": "nice post!"
+        },
+        "error": "OTHER"
+      },
+      {
+        "name": "short federation id",
+        "params": {
+          "idempotency_key": "0b3ee1a1-6c4d-4f62-9d2e-9f7f5b4c8a11",
+          "federation_id": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "recipient_scruple_pubkey": "ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+          "recipient_nostr_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "sender_nostr_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "amount_grains": "150000000",
+          "target_event_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "target_a_tag": "30311:firewisp.de:stream-42",
+          "target_kind": 30311,
+          "memo": "nice post!"
+        },
+        "error": "OTHER"
+      },
+      {
+        "name": "empty idempotency key",
+        "params": {
+          "idempotency_key": "",
+          "federation_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "recipient_scruple_pubkey": "ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+          "recipient_nostr_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "sender_nostr_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "amount_grains": "150000000",
+          "target_event_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "target_a_tag": "30311:firewisp.de:stream-42",
+          "target_kind": 30311,
+          "memo": "nice post!"
+        },
+        "error": "OTHER"
+      }
+    ]
+  },
+  "claim_ecash_tip": {
+    "valid_params": {
+      "event_id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "scash_token": "scashA3qP7wXk9R2vTnJmLe5yHc8sBgF1dUaZoQ6iW4rE7tYnKxjM2vCsHbN9pDgLk5fV",
+      "federation_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "sender_nostr_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+      "recipient_nostr_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+      "target_event_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "target_a_tag": "30311:firewisp.de:stream-42",
+      "salt": "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef"
+    },
+    "invalid_cases": [
+      {
+        "name": "wrong token prefix",
+        "params": {
+          "event_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "scash_token": "scashX3qP7",
+          "federation_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "sender_nostr_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "recipient_nostr_pubkey": "2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        "error": "INVALID_TOKEN"
+      },
+      {
+        "name": "padded token",
+        "params": {
+          "event_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "scash_token": "scashA3qP7wXk9R2vTnJmLe5yHc8sBgF1dUaZoQ6iW4rE7tYnKxjM2vCsHbN9pDgLk5fV=",
+          "federation_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "sender_nostr_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "recipient_nostr_pubkey": "2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        "error": "INVALID_TOKEN"
+      }
+    ]
+  },
+  "get_ecash_balance": {
+    "valid_params": {
+      "federation_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    },
+    "invalid_cases": [
+      {
+        "name": "short federation filter",
+        "params": {
+          "federation_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        },
+        "error": "OTHER"
+      }
+    ]
+  },
+  "lookup_ecash_payment": {
+    "valid_params": {
+      "idempotency_key": "0b3ee1a1-6c4d-4f62-9d2e-9f7f5b4c8a11"
+    }
+  },
+  "get_ecash_info": {
+    "kind_10022_tags": [
+      [
+        "pubkey",
+        "ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab"
+      ],
+      [
+        "mint",
+        "927995125a1100a2e1ee6d56d048632008d18a52911047bec85b2f7ffbf0f9f5",
+        "https://scruple.grownostr.org"
+      ],
+      [
+        "relay",
+        "wss://relay.firewisp.de"
+      ]
+    ],
+    "send_only_kind_10022_tags": [
+      [
+        "pubkey",
+        "ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab"
+      ],
+      [
+        "mint",
+        "927995125a1100a2e1ee6d56d048632008d18a52911047bec85b2f7ffbf0f9f5",
+        "https://scruple.grownostr.org"
+      ],
+      [
+        "relay",
+        "wss://relay.firewisp.de"
+      ]
+    ],
+    "model_a_rule": "Model A (client-authoritative): wallets with eCash enabled always return canonical kind_10022_tags; clients never auto-publish kind:10022 and must check live relay kind:10022 for lock-key mismatch before any explicit user-initiated publish.",
+    "forbidden_tags": [
+      "d",
+      "scruple_pubkey"
+    ]
+  },
+  "sender_nostr_pubkey_optional": {
+    "omitted_params": {
+      "idempotency_key": "0b3ee1a1-6c4d-4f62-9d2e-9f7f5b4c8a11",
+      "federation_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "recipient_scruple_pubkey": "ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+      "recipient_nostr_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+      "amount_grains": "150000000",
+      "target_event_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "target_a_tag": "30311:firewisp.de:stream-42",
+      "target_kind": 30311,
+      "memo": "nice post!"
+    },
+    "omitted_behavior": "defaults_to_wallet_nip47_pubkey"
+  },
+  "backend_outcome_cases": [
+    {
+      "name": "unjoined mint pay_ecash_tip",
+      "method": "pay_ecash_tip",
+      "outcome": "error",
+      "code": "UNSUPPORTED_MINT"
+    },
+    {
+      "name": "guardian outage pay_ecash_tip",
+      "method": "pay_ecash_tip",
+      "outcome": "error",
+      "code": "MINT_UNAVAILABLE",
+      "outbox_status": "unsure"
+    },
+    {
+      "name": "wrong receiver key claim",
+      "method": "claim_ecash_tip",
+      "outcome": "result",
+      "claim_status": "wrong_key",
+      "code": "WRONG_RECEIVER_KEY",
+      "retryable": false,
+      "status": "wrong_key"
+    },
+    {
+      "name": "unjoined mint claim",
+      "method": "claim_ecash_tip",
+      "outcome": "result",
+      "claim_status": "unmatched_mint",
+      "zero_ssrf": true
+    },
+    {
+      "name": "malformed token claim",
+      "method": "claim_ecash_tip",
+      "outcome": "error",
+      "code": "INVALID_TOKEN"
+    },
+    {
+      "name": "claim already spent on mint / TOKEN_ALREADY_SPENT",
+      "method": "claim_ecash_tip",
+      "outcome": "result",
+      "status": "already_claimed",
+      "claim_status": "already_claimed",
+      "retryable": false
+    }
+  ]
+}

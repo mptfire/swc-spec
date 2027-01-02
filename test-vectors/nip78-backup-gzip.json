@@ -1,0 +1,187 @@
+{
+  "_comment": "§6.3 NIP-78 backup wire vectors (CC0-1.0). Assert by gunzipping base64 data and comparing PARSED inner object (deep equality) to expected_inner — deflate byte encoding may vary across zlib implementations.",
+  "constants": {
+    "kind": 30078,
+    "app": "scrapper-ecash-backup",
+    "version": 1,
+    "d_tag_prefix": "scruple-ecash-backup:",
+    "encryption_tag_value": "nip44",
+    "key_derivation_domain": "scruple-ecash-backup-nostr-v1",
+    "key_derivation": "BLAKE3(UTF8(domain) || vaultKey_32bytes) as secp256k1 private key, NIP-44 v2 encrypt-to-self",
+    "cipher_tag_name": "encryption",
+    "enc": "gzip-v1",
+    "nip44_v2_version_byte": 2,
+    "nip44_plaintext_hard_max_bytes": 65535,
+    "nip44_target_plaintext_bytes": 60000,
+    "stripped_custody_arrays_relay_copy_only": [
+      "hot_pool_addrs",
+      "cold_vault_addrs"
+    ]
+  },
+  "sample_gzip_envelope": {
+    "slot": 0,
+    "revision": 5,
+    "network": "mainnet",
+    "expected_plaintext_bytes": 951,
+    "outer_plaintext_json": "{\"v\":1,\"app\":\"scrapper-ecash-backup\",\"network\":\"mainnet\",\"slot\":0,\"revision\":5,\"updatedAt\":1798800000000,\"enc\":\"gzip-v1\",\"data\":\"H4sIAAAAAAACA8WV32+bMBDH/5d7Rq1hIT94mzZpi6Y9TN2eSoQcfAQrjk3to01W8b9P2AmkXSdVSqthCfDZvvvex2d4BKd542pDkMHtbQ5YcldnOy61RsohyuExz3O4R+uk0f1rFkf9QyM9GLv1lv52WpL3i3zfEdobRPEV98Msvv6/bZBXoUDLSRrtvDif5SKZLRZpnKQ8jhnjCcaIU5FOBZvMpx8SxuYinvM0WcQxm8zWWM7TdVLNqmpdsWpRpaMnqSsz9sZghRQDi7eI9qqtKFtHRhxGPVRbdLVRQcvET9q03ArJtSvIEFd+JPUjtaGiMUYVXAgbaN2ugmOjRHHPW0V/jw3+gvHx3HaiECqptWqQXhM1Lru+dqVtG4VXG2setHFkr4zdjLWlhOPTtGjGnEtxWet9dKuuC9o54QM//LLqqP5V0k6rtSH8ZFpNaN+wtrLY+5qNMc7J8l0fcKCRMsYGWmQRl+fAyyDOW1gXtqtBLaTefJeafrTPnN/1huVYuDt1V7AnV8JfOFjLdyj1UnG5+4aHpRbHr0oSjfl/sVweC66/xeyI4VmOqOhJqdakyhssLQ7mLofVCqLTis/YGCfJ9UACjUIKyF4EAdHT4w7ZxdlDBCIo8McMnYMM9k7Fv3HPd41CiID2PhSLL2sQHVEWG88SskARIigtckJRcIIsni3m81PO3SoC09La7D0fKXDXGEJdHootHiCDbe+2VBI1FU27DsZWQgRbqXvVJBuIwBGnto9okYvDC0rSIOQd8P4ztwhc/0MsyGxRQxZ6H++xJGN/elu36v4Ay0kLPkUHAAA=\"}",
+    "expected_inner": {
+      "snapshot": "[[\"ecash:mainnet\",\"{\\\"version\\\":1,\\\"network\\\":\\\"mainnet\\\",\\\"masterSeedHex\\\":\\\"abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab\\\",\\\"federations\\\":{\\\"927995125a1100a2e1ee6d56d048632008d18a52911047bec85b2f7ffbf0f9f5\\\":{\\\"info\\\":{\\\"federation_id\\\":\\\"927995125a1100a2e1ee6d56d048632008d18a52911047bec85b2f7ffbf0f9f5\\\",\\\"network\\\":\\\"mainnet\\\",\\\"custody\\\":{\\\"threshold\\\":4,\\\"guardians_total\\\":5,\\\"hot_pool_addrs\\\":[],\\\"cold_vault_addrs\\\":[],\\\"guardians\\\":[{\\\"guardian_id\\\":1,\\\"url\\\":\\\"https://scruple.grownostr.org\\\",\\\"mldsa65_pk\\\":\\\"cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd\\\"}]}},\\\"gatewayUrls\\\":[\\\"https://scruple.grownostr.org\\\"]}},\\\"noteCounters\\\":{\\\"927995125a1100a2e1ee6d56d048632008d18a52911047bec85b2f7ffbf0f9f5:1\\\":7},\\\"notes\\\":[{\\\"amount\\\":\\\"5000\\\",\\\"treeId\\\":1,\\\"counter\\\":0}],\\\"pendingMintQuotes\\\":[{\\\"quoteId\\\":\\\"mlq_000000000000002a\\\",\\\"federationId\\\":\\\"927995125a1100a2e1ee6d56d048632008d18a52911047bec85b2f7ffbf0f9f5\\\",\\\"claimKeyIndex\\\":2,\\\"amountGrains\\\":\\\"10000\\\"}],\\\"pendingMelts\\\":[],\\\"htlcSecrets\\\":[]}\"]]",
+      "pendingDeposits": [
+        {
+          "quote_id": "mlq_000000000000002a",
+          "federation_id": "927995125a1100a2e1ee6d56d048632008d18a52911047bec85b2f7ffbf0f9f5",
+          "deposit_address": "xsl1zexample",
+          "txid": "0101010101010101010101010101010101010101010101010101010101010101",
+          "amount_grains": "10000",
+          "created_at": 1798800000000
+        }
+      ],
+      "outbox": [
+        {
+          "idempotency_key": "k1",
+          "client_pubkey": "ui",
+          "kind": "tip",
+          "status": "ready",
+          "amount_grains": "5000",
+          "federation_id": "927995125a1100a2e1ee6d56d048632008d18a52911047bec85b2f7ffbf0f9f5",
+          "created_at": 1798800000000,
+          "scash_token": "scashAvectorToken"
+        }
+      ]
+    },
+    "preserve_untouched_keys_in_state": [
+      "masterSeedHex",
+      "noteCounters",
+      "notes",
+      "pendingMintQuotes",
+      "pendingMelts",
+      "htlcSecrets"
+    ],
+    "example_unstripped_vs_stripped_custody": {
+      "unstripped": {
+        "hot_pool_addrs": [
+          "xsl1zpool0",
+          "xsl1zpool1"
+        ],
+        "cold_vault_addrs": [
+          "xsl1zcold0"
+        ],
+        "threshold": 4
+      },
+      "relay_copy": {
+        "hot_pool_addrs": [],
+        "cold_vault_addrs": [],
+        "threshold": 4
+      }
+    }
+  },
+  "anti_rollback_cases": [
+    {
+      "lastRevision": 0,
+      "candidate_revisions": [
+        3,
+        5,
+        4
+      ],
+      "expected_best_revision": 5,
+      "expected_status": "restored"
+    },
+    {
+      "lastRevision": 5,
+      "candidate_revisions": [
+        3,
+        5
+      ],
+      "expected_best_revision": null,
+      "expected_status": "up_to_date"
+    },
+    {
+      "lastRevision": 4,
+      "candidate_revisions": [
+        4,
+        5
+      ],
+      "expected_best_revision": 5,
+      "expected_status": "restored"
+    },
+    {
+      "lastRevision": 0,
+      "candidate_revisions": [],
+      "expected_best_revision": null,
+      "expected_status": "not_found"
+    }
+  ],
+  "event_validation_cases": [
+    {
+      "name": "valid slot 0",
+      "tags": [
+        [
+          "d",
+          "scruple-ecash-backup:0"
+        ],
+        [
+          "encryption",
+          "nip44"
+        ]
+      ],
+      "expectedSlot": 0,
+      "accepted": true
+    },
+    {
+      "name": "wrong slot tag",
+      "tags": [
+        [
+          "d",
+          "scruple-ecash-backup:1"
+        ],
+        [
+          "encryption",
+          "nip44"
+        ]
+      ],
+      "expectedSlot": 0,
+      "accepted": false
+    },
+    {
+      "name": "bare legacy d rejected as bundle",
+      "tags": [
+        [
+          "d",
+          "scruple-ecash-backup"
+        ],
+        [
+          "encryption",
+          "nip44"
+        ]
+      ],
+      "expectedSlot": 0,
+      "accepted": false
+    },
+    {
+      "name": "nip04 rejected",
+      "tags": [
+        [
+          "d",
+          "scruple-ecash-backup:0"
+        ],
+        [
+          "encryption",
+          "nip04"
+        ]
+      ],
+      "expectedSlot": 0,
+      "accepted": false
+    },
+    {
+      "name": "missing encryption tag rejected",
+      "tags": [
+        [
+          "d",
+          "scruple-ecash-backup:0"
+        ]
+      ],
+      "expectedSlot": 0,
+      "accepted": false
+    }
+  ]
+}

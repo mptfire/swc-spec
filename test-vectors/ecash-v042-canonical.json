@@ -1,0 +1,262 @@
+{
+  "_comment": "Canonical scruple_ecash wire vectors (CC0-1.0), aligned with SPEC-SWC-ECASH.md v0.4.4 (Model A kind_10022_tags, e/a context-hash binding, non-throwing wrong_key and already_claimed).",
+  "kind_10022": {
+    "designated_receiver": {
+      "input": {
+        "scruplePubkey": "ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+        "prevPubkeys": [
+          "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+        ],
+        "mints": [
+          {
+            "federation_id": "927995125a1100a2e1ee6d56d048632008d18a52911047bec85b2f7ffbf0f9f5",
+            "gateway_urls": [
+              "https://scruple.satoshirouter.com",
+              "https://scruple.grownostr.org"
+            ]
+          },
+          {
+            "federation_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "gateway_urls": [
+              "https://mint.custom.example/"
+            ]
+          }
+        ],
+        "relayUrls": [
+          "wss://relay.firewisp.de/"
+        ],
+        "content": ""
+      },
+      "expected_tags": [
+        [
+          "pubkey",
+          "ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab"
+        ],
+        [
+          "pubkey_prev",
+          "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+        ],
+        [
+          "mint",
+          "927995125a1100a2e1ee6d56d048632008d18a52911047bec85b2f7ffbf0f9f5",
+          "https://scruple.grownostr.org"
+        ],
+        [
+          "mint",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "https://mint.custom.example"
+        ],
+        [
+          "relay",
+          "wss://relay.firewisp.de"
+        ]
+      ],
+      "expected_content": "",
+      "forbidden_tag_names": [
+        "d",
+        "scruple_pubkey"
+      ]
+    },
+    "model_a_client_authoritative": {
+      "designatedReceiver": false,
+      "expected_kind_10022_tags": [
+        [
+          "pubkey",
+          "ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab"
+        ],
+        [
+          "pubkey_prev",
+          "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+        ],
+        [
+          "mint",
+          "927995125a1100a2e1ee6d56d048632008d18a52911047bec85b2f7ffbf0f9f5",
+          "https://scruple.grownostr.org"
+        ],
+        [
+          "mint",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "https://mint.custom.example"
+        ],
+        [
+          "relay",
+          "wss://relay.firewisp.de"
+        ]
+      ],
+      "expected_content": "",
+      "client_rules": {
+        "wallet_always_returns_canonical_tags": true,
+        "client_auto_publish_forbidden": true,
+        "client_must_check_live_relay_kind10022_mismatch": true
+      }
+    }
+  },
+  "kind_9322_rpc_canonical": {
+    "result": {
+      "status": "ready",
+      "salt": "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef",
+      "kind_9322_tags": [
+        [
+          "scash",
+          "scashAexampleToken"
+        ],
+        [
+          "salt",
+          "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef"
+        ],
+        [
+          "p",
+          "2222222222222222222222222222222222222222222222222222222222222222"
+        ],
+        [
+          "u",
+          "927995125a1100a2e1ee6d56d048632008d18a52911047bec85b2f7ffbf0f9f5",
+          "https://scruple.grownostr.org"
+        ],
+        [
+          "amount",
+          "5000"
+        ],
+        [
+          "e",
+          "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        ]
+      ]
+    },
+    "client_rules": {
+      "publish_verbatim": true,
+      "max_p_tags": 1,
+      "allow_capital_P": false,
+      "u_tag_length": 3
+    }
+  },
+  "backend_outcomes": [
+    {
+      "name": "pay unjoined federation",
+      "method": "pay_ecash_tip",
+      "transport": "error",
+      "error_code": "UNSUPPORTED_MINT",
+      "budget_refunded": true,
+      "outbox_status": "failed"
+    },
+    {
+      "name": "pay guardian network outage",
+      "method": "pay_ecash_tip",
+      "transport": "error",
+      "error_code": "MINT_UNAVAILABLE",
+      "outbox_status": "unsure"
+    },
+    {
+      "name": "claim unjoined federation zero-SSRF",
+      "method": "claim_ecash_tip",
+      "transport": "result",
+      "status": "unmatched_mint",
+      "outbound_requests": 0
+    },
+    {
+      "name": "claim wrong P2PK wallet key",
+      "method": "claim_ecash_tip",
+      "transport": "result",
+      "status": "wrong_key",
+      "claim_status": "wrong_key",
+      "error_code_reserved": "WRONG_RECEIVER_KEY",
+      "outbox_status": "failed",
+      "retryable": false
+    },
+    {
+      "name": "claim guardian timeout",
+      "method": "claim_ecash_tip",
+      "transport": "error",
+      "error_code": "MINT_UNAVAILABLE",
+      "outbox_status": "unsure",
+      "retryable": true
+    },
+    {
+      "name": "claim malformed token",
+      "method": "claim_ecash_tip",
+      "transport": "error",
+      "error_code": "INVALID_TOKEN",
+      "outbox_status": "failed",
+      "retryable": false
+    },
+    {
+      "name": "claim already spent on mint (also from TOKEN_ALREADY_SPENT)",
+      "method": "claim_ecash_tip",
+      "transport": "result",
+      "status": "already_claimed",
+      "claim_status": "already_claimed",
+      "outbox_status": "ready",
+      "outbox_claim_status": "already_claimed",
+      "retryable": false
+    }
+  ],
+  "transport_scope": [
+    {
+      "name": "v0.4.x window.scruple is L1-only",
+      "version": "0.4.4",
+      "window_has_payEcashTip": false,
+      "window_extensions": [
+        "scruple_l1"
+      ],
+      "relay_13194_extensions": [
+        "scruple_l1",
+        "scruple_ecash"
+      ],
+      "isSwcProvider_l1": true,
+      "must_use_relay_swc_for_ecash": true,
+      "may_call_window_ecash": false
+    },
+    {
+      "name": "v0.4.x client must not infer window eCash from relay 13194",
+      "version": "0.4.4",
+      "window_has_payEcashTip": false,
+      "window_extensions": [
+        "scruple_l1"
+      ],
+      "relay_13194_extensions": [
+        "scruple_ecash"
+      ],
+      "must_use_relay_swc_for_ecash": true,
+      "may_call_window_ecash": false
+    },
+    {
+      "name": "v0.5.0 unapproved origin hides in-page eCash",
+      "version": "0.5.0",
+      "origin_approved_for_ecash": false,
+      "window_has_payEcashTip": false,
+      "window_extensions": [
+        "scruple_l1"
+      ],
+      "may_advertise_ecash_to_origin": false
+    },
+    {
+      "name": "v0.5.0 explicitly approved origin may use in-page eCash",
+      "version": "0.5.0",
+      "origin_approved_for_ecash": true,
+      "window_has_payEcashTip": true,
+      "window_extensions": [
+        "scruple_l1",
+        "scruple_ecash"
+      ],
+      "may_use_window_ecash": true
+    }
+  ],
+  "kind_9322_stream_a_binding": {
+    "input_note": {
+      "targetEventId": null,
+      "targetATag": "30311:stream.example:stream-42",
+      "targetKind": 30311
+    },
+    "expected_extra_tags": [
+      [
+        "a",
+        "30311:stream.example:stream-42"
+      ],
+      [
+        "k",
+        "30311"
+      ]
+    ],
+    "context_hash_binding": "computeTipContextHash(sender, recipient, target_event_id, target_a_tag) \u2014 both e and a included; a hashed value equals emitted a tag string verbatim."
+  }
+}

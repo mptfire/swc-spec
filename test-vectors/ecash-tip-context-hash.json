@@ -1,0 +1,260 @@
+{
+  "_comment": "SIP-0002 scruple-nostr-tip-v1 context hash (CC0-1.0). Byte-parity with NIP-E2 Appendix D: domain || sender32 || recipient32 || u32le(len(e)) || e || u32le(len(a)) || a; e = trim+lowercase, a = exact canonical tag string. Hash = BLAKE3(payload) lowercase hex. kind_9322_tag_cases binds both targetEventId (e) and targetATag (a) into emitted tags and context_hash.",
+  "domain": "scruple-nostr-tip-v1",
+  "note_secret_domain": "scruple-ecash-context-v1",
+  "cases": [
+    {
+      "name": "plain tip (no target)",
+      "sender": "1111111111111111111111111111111111111111111111111111111111111111",
+      "recipient": "2222222222222222222222222222222222222222222222222222222222222222",
+      "target_event_id": null,
+      "target_a_tag": null,
+      "payload_hex": "73637275706c652d6e6f7374722d7469702d7631111111111111111111111111111111111111111111111111111111111111111122222222222222222222222222222222222222222222222222222222222222220000000000000000",
+      "context_hash": "6d8046d92f6fe376fc6f08b970e9dda89d36ecaeff309966ca45bf6213d58b40"
+    },
+    {
+      "name": "note tip (e tag)",
+      "sender": "1111111111111111111111111111111111111111111111111111111111111111",
+      "recipient": "2222222222222222222222222222222222222222222222222222222222222222",
+      "target_event_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "target_a_tag": null,
+      "payload_hex": "73637275706c652d6e6f7374722d7469702d763111111111111111111111111111111111111111111111111111111111111111112222222222222222222222222222222222222222222222222222222222222222400000006363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636300000000",
+      "context_hash": "833a50461a7117f58cc70e1b247a82d1cb43f0a2268c92ed3051db2d32809b94"
+    },
+    {
+      "name": "a-coordinate tip",
+      "sender": "1111111111111111111111111111111111111111111111111111111111111111",
+      "recipient": "2222222222222222222222222222222222222222222222222222222222222222",
+      "target_event_id": null,
+      "target_a_tag": "30311:firewisp.de:stream-42",
+      "payload_hex": "73637275706c652d6e6f7374722d7469702d763111111111111111111111111111111111111111111111111111111111111111112222222222222222222222222222222222222222222222222222222222222222000000001b00000033303331313a66697265776973702e64653a73747265616d2d3432",
+      "context_hash": "e2707ff89f4944e5c930c515e907edbdaaa9c60995b89e1cdd6b62b0b7c91cb5"
+    },
+    {
+      "name": "e + a (e uppercase input must lowercase; a must stay as-is)",
+      "sender": "1111111111111111111111111111111111111111111111111111111111111111",
+      "recipient": "2222222222222222222222222222222222222222222222222222222222222222",
+      "target_event_id": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "target_a_tag": "30311:FireWisp.de:Stream-42",
+      "payload_hex": "73637275706c652d6e6f7374722d7469702d76311111111111111111111111111111111111111111111111111111111111111111222222222222222222222222222222222222222222222222222222222222222240000000636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363631b00000033303331313a46697265576973702e64653a53747265616d2d3432",
+      "context_hash": "06c4c1a054b75b5c258b232d16e57587f1e548db3553de2d95d85e713094b60f"
+    },
+    {
+      "name": "e with whitespace (trimmed)",
+      "sender": "1111111111111111111111111111111111111111111111111111111111111111",
+      "recipient": "2222222222222222222222222222222222222222222222222222222222222222",
+      "target_event_id": "  cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc  ",
+      "target_a_tag": "",
+      "payload_hex": "73637275706c652d6e6f7374722d7469702d763111111111111111111111111111111111111111111111111111111111111111112222222222222222222222222222222222222222222222222222222222222222400000006363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636300000000",
+      "context_hash": "833a50461a7117f58cc70e1b247a82d1cb43f0a2268c92ed3051db2d32809b94"
+    },
+    {
+      "name": "uppercase/mixed-case sender/recipient hex",
+      "sender": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "recipient": "BbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbBb",
+      "target_event_id": null,
+      "target_a_tag": null,
+      "payload_hex": "73637275706c652d6e6f7374722d7469702d7631aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb0000000000000000",
+      "context_hash": "ac0fe6f3a47a6d21b024d461999ede4b7649e5f8e6307a1ab48b7c0d5367b6a7"
+    }
+  ],
+  "note_secret_cases": [
+    {
+      "context_case": "plain tip (no target)",
+      "context_hash": "6d8046d92f6fe376fc6f08b970e9dda89d36ecaeff309966ca45bf6213d58b40",
+      "note_index": 0,
+      "salt_hex": "9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f",
+      "secret_payload_hex": "73637275706c652d65636173682d636f6e746578742d76316d8046d92f6fe376fc6f08b970e9dda89d36ecaeff309966ca45bf6213d58b40000000009f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f",
+      "secret_hex": "deadf2d87c89dbe4afbe021b1428c2d6a65ba8d03d9e9286a3dca1c9349f9a86"
+    },
+    {
+      "context_case": "plain tip (no target)",
+      "context_hash": "6d8046d92f6fe376fc6f08b970e9dda89d36ecaeff309966ca45bf6213d58b40",
+      "note_index": 1,
+      "salt_hex": "9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f",
+      "secret_payload_hex": "73637275706c652d65636173682d636f6e746578742d76316d8046d92f6fe376fc6f08b970e9dda89d36ecaeff309966ca45bf6213d58b40010000009f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f",
+      "secret_hex": "0dc4e35fb550919c58335bbb6eb121f3f97699b802dd196a4f1f1a694b1cf09a"
+    },
+    {
+      "context_case": "note tip (e tag)",
+      "context_hash": "833a50461a7117f58cc70e1b247a82d1cb43f0a2268c92ed3051db2d32809b94",
+      "note_index": 0,
+      "salt_hex": "9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f",
+      "secret_payload_hex": "73637275706c652d65636173682d636f6e746578742d7631833a50461a7117f58cc70e1b247a82d1cb43f0a2268c92ed3051db2d32809b94000000009f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f",
+      "secret_hex": "20bf86fef30ff008d58fbdaa04cb9c5f01fee21eee9344faea0247e5d8e6f48d"
+    },
+    {
+      "context_case": "note tip (e tag)",
+      "context_hash": "833a50461a7117f58cc70e1b247a82d1cb43f0a2268c92ed3051db2d32809b94",
+      "note_index": 1,
+      "salt_hex": "9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f",
+      "secret_payload_hex": "73637275706c652d65636173682d636f6e746578742d7631833a50461a7117f58cc70e1b247a82d1cb43f0a2268c92ed3051db2d32809b94010000009f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f",
+      "secret_hex": "8e1f0e416714d19384e8ce6cfa227eb620ffcf0744cbd81f3d85c3e7ad234de1"
+    },
+    {
+      "context_case": "a-coordinate tip",
+      "context_hash": "e2707ff89f4944e5c930c515e907edbdaaa9c60995b89e1cdd6b62b0b7c91cb5",
+      "note_index": 0,
+      "salt_hex": "9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f",
+      "secret_payload_hex": "73637275706c652d65636173682d636f6e746578742d7631e2707ff89f4944e5c930c515e907edbdaaa9c60995b89e1cdd6b62b0b7c91cb5000000009f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f",
+      "secret_hex": "ff1e591ea229b7351eee446f6520e861866a5ca86b3fa6d0b5b20ad22ebdb2e9"
+    },
+    {
+      "context_case": "a-coordinate tip",
+      "context_hash": "e2707ff89f4944e5c930c515e907edbdaaa9c60995b89e1cdd6b62b0b7c91cb5",
+      "note_index": 1,
+      "salt_hex": "9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f",
+      "secret_payload_hex": "73637275706c652d65636173682d636f6e746578742d7631e2707ff89f4944e5c930c515e907edbdaaa9c60995b89e1cdd6b62b0b7c91cb5010000009f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f",
+      "secret_hex": "64e329cd55f4513a59188aabc5c1a0b2e3a29c5e44c4a8093144c81197b65a5a"
+    }
+  ],
+  "kind_9322_tag_cases": [
+    {
+      "name": "note tip e tag binding",
+      "sender": "1111111111111111111111111111111111111111111111111111111111111111",
+      "recipient_nostr_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+      "target_event_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "target_a_tag": null,
+      "input": {
+        "token": "scashAvectorToken",
+        "salt": "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef",
+        "recipientNostrPubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+        "federationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "federationUrl": "https://scruple.grownostr.org",
+        "amountGrains": "15000",
+        "targetEventId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "expected_tags": [
+        [
+          "scash",
+          "scashAvectorToken"
+        ],
+        [
+          "salt",
+          "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef"
+        ],
+        [
+          "p",
+          "2222222222222222222222222222222222222222222222222222222222222222"
+        ],
+        [
+          "u",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "https://scruple.grownostr.org"
+        ],
+        [
+          "amount",
+          "15000"
+        ],
+        [
+          "e",
+          "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        ]
+      ],
+      "context_hash": "833a50461a7117f58cc70e1b247a82d1cb43f0a2268c92ed3051db2d32809b94"
+    },
+    {
+      "name": "livestream tip a tag binding",
+      "sender": "1111111111111111111111111111111111111111111111111111111111111111",
+      "recipient_nostr_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+      "target_event_id": null,
+      "target_a_tag": "30311:4444444444444444444444444444444444444444444444444444444444444444:stream-42",
+      "input": {
+        "token": "scashAvectorToken",
+        "salt": "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef",
+        "recipientNostrPubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+        "federationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "federationUrl": "https://scruple.grownostr.org",
+        "amountGrains": "15000",
+        "targetATag": "30311:4444444444444444444444444444444444444444444444444444444444444444:stream-42",
+        "targetKind": 30311
+      },
+      "expected_tags": [
+        [
+          "scash",
+          "scashAvectorToken"
+        ],
+        [
+          "salt",
+          "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef"
+        ],
+        [
+          "p",
+          "2222222222222222222222222222222222222222222222222222222222222222"
+        ],
+        [
+          "u",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "https://scruple.grownostr.org"
+        ],
+        [
+          "amount",
+          "15000"
+        ],
+        [
+          "a",
+          "30311:4444444444444444444444444444444444444444444444444444444444444444:stream-42"
+        ],
+        [
+          "k",
+          "30311"
+        ]
+      ],
+      "context_hash": "65b433d3b99cea098e7ec0d64856bdb283bab97e27e35de40f0385c4de97838f"
+    },
+    {
+      "name": "note + stream e and a binding",
+      "sender": "1111111111111111111111111111111111111111111111111111111111111111",
+      "recipient_nostr_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+      "target_event_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "target_a_tag": "30311:4444444444444444444444444444444444444444444444444444444444444444:stream-42",
+      "input": {
+        "token": "scashAvectorToken",
+        "salt": "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef",
+        "recipientNostrPubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+        "federationId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "federationUrl": "https://scruple.grownostr.org",
+        "amountGrains": "15000",
+        "targetEventId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "targetATag": "30311:4444444444444444444444444444444444444444444444444444444444444444:stream-42",
+        "targetKind": 30311
+      },
+      "expected_tags": [
+        [
+          "scash",
+          "scashAvectorToken"
+        ],
+        [
+          "salt",
+          "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef"
+        ],
+        [
+          "p",
+          "2222222222222222222222222222222222222222222222222222222222222222"
+        ],
+        [
+          "u",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "https://scruple.grownostr.org"
+        ],
+        [
+          "amount",
+          "15000"
+        ],
+        [
+          "e",
+          "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        ],
+        [
+          "a",
+          "30311:4444444444444444444444444444444444444444444444444444444444444444:stream-42"
+        ],
+        [
+          "k",
+          "30311"
+        ]
+      ],
+      "context_hash": "f2876894420d0cce52da0e46f6c3a2dbce7cf6a7ba9788bcd27ce5325c1894b6"
+    }
+  ]
+}
